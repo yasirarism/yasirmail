@@ -16,16 +16,16 @@ const translations = {
     heroTitle: 'Temp Mail',
     heroTitleSuffix: 'For Developer',
     heroSubtitle:
-      'Spin up secure temporary inboxes in seconds. Bring your own domain or use the default.',
+      'A disposable inbox in seconds — no sign-up, no spam in your real mailbox. Bring your own domain or use the default.',
     featureInstantTitle: 'Instant & Real-time',
     featureInstantDesc:
-      'Emails arrive instantly via Webhooks. The inbox auto-refreshes in real-time.',
+      'Verification codes land the moment they are sent. The inbox refreshes itself, no reload needed.',
     featurePrivacyTitle: 'Privacy First',
     featurePrivacyDesc:
-      'No tracking. Emails traverse your infrastructure and are stored in MongoDB with configurable TTL.',
+      'No tracking, no ads. Messages auto-delete on a TTL you control, so your real address stays clean.',
     featureCustomTitle: 'Custom Domains',
     featureCustomDesc:
-      "Point your domain's MX records to Cloudflare Email Routing and forward emails through your Cloudflare Workers API webhook.",
+      'Use your own domain with Cloudflare Email Routing, or keep it simple with the built-in domains.',
     greetingMorning: 'Good morning',
     greetingAfternoon: 'Good afternoon',
     greetingEvening: 'Good evening',
@@ -238,16 +238,16 @@ const translations = {
     heroTitle: 'Temp Mail',
     heroTitleSuffix: 'For Developer',
     heroSubtitle:
-      'Buat inbox sementara yang aman dalam hitungan detik. Gunakan domain sendiri atau domain bawaan.',
+      'Email sementara dalam hitungan detik — tanpa daftar, tanpa spam di inbox aslimu. Pakai domain sendiri atau domain bawaan.',
     featureInstantTitle: 'Instan & Real-time',
     featureInstantDesc:
-      'Email masuk secara instan via webhook. Inbox auto-refresh secara real-time.',
+      'Kode verifikasi masuk seketika. Inbox memperbarui dirinya sendiri, tidak perlu refresh.',
     featurePrivacyTitle: 'Privasi Utama',
     featurePrivacyDesc:
-      'Tanpa pelacakan. Email diproses di infrastruktur Anda dan disimpan di MongoDB dengan TTL yang bisa diatur.',
+      'Tanpa pelacakan, tanpa iklan. Pesan terhapus otomatis sesuai TTL yang kamu atur, email aslimu tetap bersih.',
     featureCustomTitle: 'Domain Kustom',
     featureCustomDesc:
-      'Arahkan MX record domain Anda ke Cloudflare Email Routing lalu teruskan email melalui API Cloudflare Workers webhook Anda.',
+      'Pakai domainmu sendiri lewat Cloudflare Email Routing, atau simpel saja dengan domain bawaan.',
     greetingMorning: 'Selamat pagi',
     greetingAfternoon: 'Selamat siang',
     greetingEvening: 'Selamat sore',

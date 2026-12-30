@@ -11,8 +11,9 @@ import { getStoredThemeSettings } from '@/lib/theme-settings';
 export async function generateMetadata(): Promise<Metadata> {
   const appName = await getStoredAppName();
   return {
-    title: `${appName} - Secure Disposable Email`,
-    description: 'Self Hosted Temporary email service with custom domains.'
+    title: `${appName} - Email Sementara Gratis, Tanpa Daftar`,
+    description: 'Email sementara instan untuk kode verifikasi dan anti-spam. Tanpa registrasi, privasi terjaga, bisa pakai domain sendiri.',
+    icons: { icon: '/icon.svg' }
   };
 }
 
