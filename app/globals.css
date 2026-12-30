@@ -2437,6 +2437,40 @@ html[data-theme='candy'] {
   --bottom-nav-active-bg: rgba(139, 92, 246, 0.12);
 }
 
+/* Satu stacking context untuk navbar dan isi halaman: bintang di belakang, modal di atas navbar */
+.site-shell {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.site-shell > main,
+.site-shell > .min-h-screen {
+  width: 100%;
+  min-height: 0;
+  flex: 1 0 auto;
+}
+
+html[data-theme] .site-shell > main:not(.login-screen-wrap) {
+  background: transparent !important;
+}
+
+.nav-pending {
+  position: absolute;
+  inset: auto 25% 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0;
+}
+
+.nav-pending[data-pending='true'] {
+  opacity: 1;
+  transition: opacity 0.1s 0.1s;
+}
+
 html[data-theme] .site-header {
   border-bottom: 0 !important;
   box-shadow: 0 4px 18px var(--neon-glow) !important;
@@ -2526,6 +2560,11 @@ html[data-theme] .site-header .menu-language button[aria-pressed='true'] {
   box-shadow: 0 0 18px var(--neon-glow);
 }
 
+.top-nav a,
+.bottom-nav a {
+  position: relative;
+}
+
 .bottom-nav a {
   display: flex;
   min-height: 48px;
@@ -2555,7 +2594,8 @@ html[data-theme] .site-header .menu-language button[aria-pressed='true'] {
 }
 
 @media (max-width: 767px) {
-  .has-bottom-nav {
+  .site-shell > main,
+  .site-shell > .min-h-screen {
     padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   }
 

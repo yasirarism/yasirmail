@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Code2, Github, Mail, Menu, Moon, Shield, Sparkles, Sun, Wrench } from 'lucide-react';
@@ -31,6 +31,12 @@ const getActiveHref = (pathname: string) => {
   return '/';
 };
 
+/** Menandai menu yang sedang dimuat supaya ketukan langsung terasa. */
+function NavPending() {
+  const { pending } = useLinkStatus();
+  return <span className="nav-pending" data-pending={pending} aria-hidden="true" />;
+}
+
 type SiteHeaderProps = {
   appName: string;
   locale: Locale;
@@ -57,6 +63,7 @@ export function SiteHeader({ appName, locale, setLocale, t }: SiteHeaderProps) {
     <Link key={href} href={href} aria-current={activeHref === href ? 'page' : undefined}>
       <Icon className="h-4 w-4" aria-hidden="true" />
       {label}
+      <NavPending />
     </Link>
   ));
 

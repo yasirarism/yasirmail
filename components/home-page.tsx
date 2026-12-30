@@ -1,14 +1,12 @@
 'use client';
 
 import { InboxInterface } from "@/components/inbox-interface";
-import { Starfield } from "@/components/starfield";
 import { Zap, Shield, Globe, Code2, Mail, Github, Send } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { getRetentionOptions, getTranslations } from "@/lib/i18n";
 import { useLocale } from "@/lib/use-locale";
 import { DEFAULT_APP_NAME } from "@/lib/branding";
-import { SiteHeader } from "@/components/site-header";
 import Link from "next/link";
 import { getRetentionSettings, getBrandingSettings } from '@/app/actions/email';
 
@@ -17,7 +15,7 @@ interface HomePageProps {
 }
 
 export function HomePage({ initialAddress }: HomePageProps) {
-  const { locale, setLocale } = useLocale();
+  const { locale } = useLocale();
   const [retentionSeconds, setRetentionSeconds] = useState(86400);
   const [customAppName, setCustomAppName] = useState<string | null>(null);
   const [heroTitle, setHeroTitle] = useState('Temp Mail');
@@ -95,10 +93,7 @@ export function HomePage({ initialAddress }: HomePageProps) {
   const tickerText = announcement || description;
 
   return (
-    <main className="has-bottom-nav min-h-screen relative flex flex-col" style={{ background: 'transparent', color: 'var(--text-primary)', isolation: 'isolate' }}>
-      {/* Space background: twinkling stars + shooting stars (theme-aware) */}
-      <Starfield density={0.7} />
-      <SiteHeader appName={resolvedAppName} locale={locale} setLocale={setLocale} t={t} />
+    <main className="relative flex flex-col" style={{ color: 'var(--text-primary)' }}>
 
       {/* ========== TICKER MARQUEE ========== */}
       <div className="site-ticker" style={{ background: 'var(--brutal-accent-2)', borderBottom: '2px solid var(--ink)', overflow: 'hidden', height: 28, display: 'flex', alignItems: 'center', position: 'sticky', top: 62, zIndex: 49 }}>

@@ -4,6 +4,7 @@ import { DEFAULT_LOCALE } from '@/lib/i18n';
 import { Toaster } from 'sonner';
 import AdsenseScript from '@/components/AdsenseScript';
 import { getStoredAppName } from '@/lib/branding-settings';
+import { SiteShell } from '@/components/site-shell';
 import { ThemeProvider } from '@/components/theme-provider';
 import { buildThemeBootstrapScript } from '@/lib/theme';
 import { getStoredThemeSettings } from '@/lib/theme-settings';
@@ -44,7 +45,7 @@ export default async function RootLayout({
         />
         <ThemeProvider serverTheme={defaultTheme} serverVersion={themeVersion}>
           <AdsenseScript />
-          {children}
+          <SiteShell>{children}</SiteShell>
           <Toaster position="top-right" theme={defaultTheme === 'brutal' || defaultTheme === 'candy' ? 'light' : 'dark'} />
         </ThemeProvider>
       </body>
