@@ -247,10 +247,10 @@ export const createD1Storage = (): StorageAdapter => ({
       }
     }
     if (expiredKeys.length > 0) {
-      const placeholders = expiredKeys.map(() => '?').join(', ');
+      const expired = JSON.stringify(expiredKeys);
       await db.batch([
-        db.prepare(`DELETE FROM list_meta WHERE id IN (${placeholders})`).bind(...expiredKeys),
-        db.prepare(`DELETE FROM list_items WHERE key IN (${placeholders})`).bind(...expiredKeys),
+        db.prepare('DELETE FROM list_meta WHERE id IN (SELECT value FROM json_each(?))').bind(expired),
+        db.prepare('DELETE FROM list_items WHERE key IN (SELECT value FROM json_each(?))').bind(expired),
       ]);
     }
     return validKeys;
