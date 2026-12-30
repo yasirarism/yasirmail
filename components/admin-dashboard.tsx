@@ -775,7 +775,7 @@ export function AdminDashboard() {
                   variant="secondary"
                   onClick={deleteAllMessages}
                   disabled={deleteAllRunning}
-                  className="border border-red-300/30 text-red-200 hover:bg-red-500/10"
+                  className="border border-red-300/30 bg-red-500/10 text-red-200 hover:bg-red-500/20"
                 >
                   {deleteAllRunning ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -1252,7 +1252,7 @@ export function AdminDashboard() {
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <h2 className="text-lg font-semibold text-white">
                     Retensi Global Inbox
@@ -1261,9 +1261,9 @@ export function AdminDashboard() {
                     Semua inbox mengikuti durasi ini.
                   </p>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-white/50">
+                <div className="flex shrink-0 items-center gap-2 text-sm font-semibold text-white">
                   <Clock className="h-4 w-4" />
-                  {retentionOptions.find((option) => option.value === retentionSeconds)
+                  Aktif: {retentionOptions.find((option) => option.value === retentionSeconds)
                     ?.label || '24 jam'}
                 </div>
               </div>
@@ -1283,7 +1283,7 @@ export function AdminDashboard() {
                   >
                     <span className="font-medium">{option.label}</span>
                     {retentionSeconds === option.value && (
-                      <span className="rounded-full bg-purple-500/20 px-2 py-1 text-[10px] font-semibold text-purple-200">
+                      <span className="rounded-full bg-purple-500/20 px-2.5 py-1 text-xs font-bold text-purple-200">
                         AKTIF
                       </span>
                     )}
