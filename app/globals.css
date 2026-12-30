@@ -1306,6 +1306,7 @@ html[data-theme='candy'] footer.site-footer {
 
 /* Text mappings for light candy theme */
 html[data-theme='candy'] .text-white,
+html[data-theme='candy'] .text-white\/90,
 html[data-theme='candy'] .text-white\/80,
 html[data-theme='candy'] .text-gray-200,
 html[data-theme='candy'] .text-gray-300,
@@ -1360,7 +1361,7 @@ html[data-theme='candy'] .text-emerald-300 {
 html[data-theme='candy'] .text-purple-200,
 html[data-theme='candy'] .text-purple-300,
 html[data-theme='candy'] .text-purple-400 {
-  color: #7c3aed !important;
+  color: #5b21b6 !important;
 }
 
 html[data-theme='candy'] .text-red-200,
@@ -1528,6 +1529,7 @@ html[data-theme='candy'] .rounded-3xl.border-white\/10 {
 
 /* Admin Inner Section Panels with Corner Blob */
 html[data-theme='candy'] .rounded-2xl.border-white\/10.bg-black\/20 {
+  isolation: isolate;
   background: #ffffff !important;
   border: 1.5px solid rgba(167, 139, 250, 0.2) !important;
   box-shadow: 0 4px 16px rgba(124, 58, 237, 0.05) !important;
@@ -1538,6 +1540,7 @@ html[data-theme='candy'] .rounded-2xl.border-white\/10.bg-black\/20 {
 
 html[data-theme='candy'] .rounded-2xl.border-white\/10.bg-black\/20::before {
   content: '';
+  z-index: -1;
   position: absolute;
   top: -30px;
   right: -30px;
@@ -1557,6 +1560,7 @@ html[data-theme='candy'] .rounded-2xl.border-white\/10.bg-black\/20:hover::befor
 
 /* Admin Sub-Cards / Stat Boxes with Corner Blob */
 html[data-theme='candy'] .rounded-xl.border-white\/10.bg-white\/5 {
+  isolation: isolate;
   background: #fbf9ff !important;
   border: 1px solid rgba(167, 139, 250, 0.25) !important;
   color: var(--text-primary) !important;
@@ -1566,6 +1570,7 @@ html[data-theme='candy'] .rounded-xl.border-white\/10.bg-white\/5 {
 
 html[data-theme='candy'] .rounded-xl.border-white\/10.bg-white\/5::before {
   content: '';
+  z-index: -1;
   position: absolute;
   top: -20px;
   right: -20px;
@@ -1678,7 +1683,7 @@ html[data-theme='candy'] .border-blue-400\/60.bg-blue-400\/10 {
 
 html[data-theme='candy'] .bg-blue-400\/20.text-blue-200 {
   background: rgba(139, 92, 246, 0.18) !important;
-  color: #7c3aed !important;
+  color: #5b21b6 !important;
   font-weight: 800 !important;
 }
 
@@ -1709,7 +1714,7 @@ html[data-theme='candy'] code {
 
 /* Admin Live indicator */
 html[data-theme='candy'] .text-emerald-200 {
-  color: #059669 !important;
+  color: #047857 !important;
   font-weight: 700 !important;
 }
 
@@ -2086,6 +2091,7 @@ html[data-theme='brutal'] .theme-blob {
 
 /* Legacy text colors -> dark ink */
 html[data-theme='brutal'] .text-white,
+html[data-theme='brutal'] .text-white\/90,
 html[data-theme='brutal'] .text-white\/80,
 html[data-theme='brutal'] .text-gray-200,
 html[data-theme='brutal'] .text-gray-300,
@@ -2109,6 +2115,14 @@ html[data-theme='brutal'] .text-blue-400 {
   color: #1d4ed8 !important;
 }
 
+html[data-theme='brutal'] .text-amber-100,
+html[data-theme='brutal'] .text-yellow-400,
+html[data-theme='candy'] .text-amber-100,
+html[data-theme='candy'] .text-yellow-400 {
+  color: #92400e !important;
+}
+
+html[data-theme='brutal'] .text-purple-200,
 html[data-theme='brutal'] .text-purple-300,
 html[data-theme='brutal'] .text-purple-400 {
   color: #7e22ce !important;
