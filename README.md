@@ -134,7 +134,27 @@ npm start
 
 ### Cloudflare (D1)
 
-Deploy using the Cloudflare Pages + D1 setup. See admin panel for details.
+The app runs on Cloudflare Workers through OpenNext. The D1 database is created on the
+first deploy and its tables are created on first use.
+
+**GitHub Actions**
+
+1. Create a Cloudflare API token with **Workers Scripts: Edit** and **D1: Edit**.
+2. Add the repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and
+   `ADMIN_PASSWORD`.
+3. Run **Actions → Deploy App to Cloudflare**.
+
+**Local**
+
+```bash
+npm ci
+npx wrangler login
+npm run cf:deploy
+npx wrangler secret put ADMIN_PASSWORD
+```
+
+IMAP polling is not available on Cloudflare. Incoming mail uses the email worker in
+`worker/`, with `WEBHOOK_URL` set to `https://<app-domain>/api/webhook`.
 
 ## Tech Stack
 

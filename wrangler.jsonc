@@ -14,9 +14,8 @@
   "d1_databases": [
     {
       "binding": "DB",
+      // database_id sengaja kosong: wrangler deploy membuat/menautkan D1 otomatis
       "database_name": "vaultmail",
-      // Replace after: npx wrangler d1 create vaultmail
-      "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ]
