@@ -6,13 +6,8 @@ import { Menu, Zap, Shield, Globe, Code2, Mail, Sun, Moon, Sparkles, Github, Wre
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
-import {
-  DEFAULT_LOCALE,
-  getRetentionOptions,
-  getTranslations,
-  Locale,
-  SUPPORTED_LOCALES,
-} from "@/lib/i18n";
+import { getRetentionOptions, getTranslations } from "@/lib/i18n";
+import { useLocale } from "@/lib/use-locale";
 import { DEFAULT_APP_NAME } from "@/lib/branding";
 import { useVisualTheme } from "@/components/theme-provider";
 import { VISUAL_THEMES, type VisualTheme } from "@/lib/theme";
@@ -24,29 +19,15 @@ interface HomePageProps {
   initialAddress?: string;
 }
 
-const STORAGE_KEY = 'vaultmail_locale';
-
 export function HomePage({ initialAddress }: HomePageProps) {
-  const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
+  const { locale, setLocale } = useLocale();
   const [showMenu, setShowMenu] = useState(false);
   const [retentionSeconds, setRetentionSeconds] = useState(86400);
   const [customAppName, setCustomAppName] = useState<string | null>(null);
   const [heroTitle, setHeroTitle] = useState('Temp Mail');
-  const [heroDescription, setHeroDescription] = useState('Spin up secure temporary inboxes in seconds. Bring your own domain or use the default.');
+  const [heroDescription, setHeroDescription] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const { theme, setTheme } = useVisualTheme();
-
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored && SUPPORTED_LOCALES.includes(stored as Locale)) {
-      setLocale(stored as Locale);
-    }
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = locale;
-    localStorage.setItem(STORAGE_KEY, locale);
-  }, [locale]);
 
   const t = useMemo(() => getTranslations(locale), [locale]);
   const retentionOptions = useMemo(() => getRetentionOptions(locale), [locale]);
@@ -119,7 +100,10 @@ export function HomePage({ initialAddress }: HomePageProps) {
   }, [heroTitle]);
 
   // Tick text — uses announcement if set, else description
-  const tickerText = announcement || heroDescription || t.heroSubtitle;
+  // Panel admin menyimpan teks bawaan Inggris; anggap sebagai belum diubah supaya ikut bahasa
+  const isCustomDescription = heroDescription && heroDescription !== getTranslations('en').heroSubtitle;
+  const description = isCustomDescription ? heroDescription : t.heroSubtitle;
+  const tickerText = announcement || description;
 
   return (
     <main className="min-h-screen relative flex flex-col" style={{ background: 'transparent', color: 'var(--text-primary)', isolation: 'isolate' }}>
@@ -325,7 +309,7 @@ export function HomePage({ initialAddress }: HomePageProps) {
             <span style={{ color: 'var(--brutal-accent)' }}>{heroTitleParts.last}</span>
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.98rem', marginBottom: 24, maxWidth: 560, marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.5 }}>
-            {heroDescription}
+            {description}
           </p>
         </div>
       </section>

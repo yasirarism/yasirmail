@@ -2,12 +2,10 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from 'react';
 import Link from 'next/link';
@@ -17,42 +15,16 @@ import { ThemePicker } from '@/components/theme-picker';
 import { Starfield } from '@/components/starfield';
 import { cn } from '@/lib/utils';
 import {
-  DEFAULT_LOCALE,
   getTranslations,
-  SUPPORTED_LOCALES,
   type Locale,
   type Translations,
 } from '@/lib/i18n';
+import { useLocale } from '@/lib/use-locale';
 import { DEFAULT_APP_NAME } from '@/lib/branding';
 import { useVisualTheme } from '@/components/theme-provider';
 import { VISUAL_THEMES } from '@/lib/theme';
 import { AnimatePresence, motion } from 'framer-motion';
 import { getBrandingSettings } from '@/app/actions/email';
-
-const STORAGE_KEY = 'vaultmail_locale';
-const LOCALE_EVENT = 'vaultmail-locale-change';
-
-const isLocale = (value: string | null): value is Locale =>
-  Boolean(value && SUPPORTED_LOCALES.includes(value as Locale));
-
-const readStoredLocale = (): Locale => {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (isLocale(stored)) return stored;
-  } catch {
-    // Ignore unavailable storage, e.g. privacy mode.
-  }
-  return DEFAULT_LOCALE;
-};
-
-const subscribeLocale = (onStoreChange: () => void) => {
-  window.addEventListener('storage', onStoreChange);
-  window.addEventListener(LOCALE_EVENT, onStoreChange);
-  return () => {
-    window.removeEventListener('storage', onStoreChange);
-    window.removeEventListener(LOCALE_EVENT, onStoreChange);
-  };
-};
 
 type AppChromeValue = {
   locale: Locale;
@@ -78,19 +50,9 @@ type AppShellProps = {
 
 export function AppShell({ children, contentClassName = 'max-w-5xl' }: AppShellProps) {
   const [showMenu, setShowMenu] = useState(false);
-  const locale = useSyncExternalStore(subscribeLocale, readStoredLocale, () => DEFAULT_LOCALE);
+  const { locale, setLocale } = useLocale();
   const [customAppName, setCustomAppName] = useState<string | null>(null);
   const { theme, setTheme } = useVisualTheme();
-
-  const setLocale = useCallback((next: Locale) => {
-    localStorage.setItem(STORAGE_KEY, next);
-    document.documentElement.lang = next;
-    window.dispatchEvent(new Event(LOCALE_EVENT));
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
 
   useEffect(() => {
     const loadBranding = async () => {
