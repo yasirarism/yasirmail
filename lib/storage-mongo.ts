@@ -233,5 +233,28 @@ export const createMongoStorage = (): StorageAdapter => ({
       ]);
     }
     return validKeys;
+  },
+
+  async listStats(pattern: string) {
+    const db = await getDb();
+    const metas = await db
+      .collection<ListMetaDocument>('list_meta')
+      .find({ _id: { $regex: patternToRegex(pattern) } })
+      .toArray();
+    const activeKeys = metas
+      .filter((meta) => !isExpired(meta.expiresAt))
+      .map((meta) => meta._id);
+    const rows = await db
+      .collection<ListItemDocument>('list_items')
+      .aggregate<{ _id: string; count: number; latest: string | null }>([
+        { $match: { key: { $in: activeKeys } } },
+        { $group: { _id: '$key', count: { $sum: 1 }, latest: { $max: '$value.receivedAt' } } }
+      ])
+      .toArray();
+    return rows.map((row) => ({
+      key: row._id,
+      count: row.count,
+      latestReceivedAt: row.latest ?? null
+    }));
   }
 });

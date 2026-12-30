@@ -2,6 +2,7 @@ import { inboxKey, lastUidKey } from '@/lib/storage-keys';
 import { storage } from '@/lib/storage';
 import { RETENTION_SETTINGS_KEY, IMAP_SETTINGS_KEY } from '@/lib/admin-auth';
 import { isImapSupported } from '@/lib/runtime';
+import { getBlocklist, isAddressBlocked, isSenderBlocked } from '@/lib/blocklist';
 
 type RetentionSettings = { seconds: number };
 type ImapSettings = { enabled?: boolean };
@@ -116,14 +117,19 @@ export const getInboxEmails = async (address: string, forceResync = false) => {
     const ts = new Date(email.receivedAt).getTime();
     return Number.isFinite(ts) && ts >= thresholdMs;
   });
-  if (freshImapEmails.length > 0) {
+  const blocklist = freshImapEmails.length > 0 ? await getBlocklist() : null;
+  const allowedImapEmails =
+    blocklist && !isAddressBlocked(address, blocklist)
+      ? freshImapEmails.filter((email) => !isSenderBlocked(email.from, blocklist))
+      : [];
+  if (allowedImapEmails.length > 0) {
     const current = await storage.lrange(inboxKey(address), 0, -1);
     const known = new Set(
       (current || [])
         .map((item) => (item && typeof item === 'object' ? (item as { sourceId?: string }).sourceId : undefined))
         .filter((value): value is string => Boolean(value))
     );
-    for (const email of freshImapEmails) {
+    for (const email of allowedImapEmails) {
       if (known.has(email.sourceId)) continue;
       await storage.lpush(inboxKey(address), email);
       known.add(email.sourceId);

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { extractEmail, getSenderInfo } from '@/lib/utils';
 import { RETENTION_SETTINGS_KEY, TELEGRAM_SETTINGS_KEY } from '@/lib/admin-auth';
 import { inboxKey } from '@/lib/storage-keys';
+import { getBlocklist, isAddressBlocked, isSenderBlocked } from '@/lib/blocklist';
 import crypto from 'crypto';
 
 type TelegramSettings = {
@@ -261,6 +262,11 @@ export async function POST(req: Request) {
     
     if (!cleanTo) {
       return new NextResponse('Invalid recipient', { status: 400 });
+    }
+
+    const blocklist = await getBlocklist();
+    if (isAddressBlocked(cleanTo, blocklist) || isSenderBlocked(from, blocklist)) {
+      return NextResponse.json({ success: true, blocked: true });
     }
 
     const emailId = crypto.randomUUID();

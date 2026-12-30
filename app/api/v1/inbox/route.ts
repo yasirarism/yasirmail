@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getInboxEmails } from '@/lib/inbox-service';
-import { authenticateApiRequest } from '@/lib/api-auth';
+import { apiUnauthorized, authenticateApiRequest } from '@/lib/api-auth';
+import { storage } from '@/lib/storage';
+import { inboxKey } from '@/lib/storage-keys';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,4 +38,21 @@ export async function GET(req: Request) {
       { status: 500 }
     );
   }
+}
+
+export async function DELETE(req: Request) {
+  if (!(await authenticateApiRequest(req))) return apiUnauthorized();
+
+  const { searchParams } = new URL(req.url);
+  const address = searchParams.get('address');
+  const emailId = searchParams.get('emailId');
+  if (!address || !emailId) {
+    return NextResponse.json({ error: 'Address and emailId required' }, { status: 400 });
+  }
+
+  const deleted = await storage.ldeleteByIds(inboxKey(address), [emailId]);
+  if (!deleted) {
+    return NextResponse.json({ error: 'Email not found' }, { status: 404 });
+  }
+  return NextResponse.json({ success: true, deleted });
 }

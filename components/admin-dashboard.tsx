@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { AdminBackup } from '@/components/admin-backup';
+import { AdminBlocklist } from '@/components/admin-blocklist';
 import { toast } from 'sonner';
 import {
   ArrowLeft,
@@ -75,16 +77,21 @@ const THEME_OPTIONS: { value: VisualTheme; label: string; preview: string; desc:
 const normalizeThemeSetting = (value: unknown): VisualTheme =>
   typeof value === 'string' && isVisualTheme(value) ? value : DEFAULT_THEME;
 
-type AdminStats = {
+type InboxStats = {
   inboxCount: number;
   messageCount: number;
   latestReceivedAt: string | null;
+};
+
+type AdminStats = InboxStats & {
+  domains: (InboxStats & { domain: string })[];
 };
 
 const normalizeDomains = (domains: string[]) =>
   [...new Set(domains.map((domain) => domain.toLowerCase().trim()).filter(Boolean))];
 
 export function AdminDashboard() {
+  const [origin, setOrigin] = useState('');
   const [enabled, setEnabled] = useState(false);
   const [botToken, setBotToken] = useState('');
   const [chatId, setChatId] = useState('');
@@ -602,6 +609,7 @@ export function AdminDashboard() {
   };
 
   useEffect(() => {
+    setOrigin(window.location.origin);
     loadSettings();
   }, []);
 
@@ -693,6 +701,34 @@ export function AdminDashboard() {
                   </p>
                 </div>
               </div>
+              {stats && stats.domains.length > 0 && (
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full text-left text-xs text-white/80 sm:text-sm">
+                    <thead className="text-white/50">
+                      <tr>
+                        <th className="py-2 pr-3 font-semibold">Domain</th>
+                        <th className="py-2 pr-3 text-right font-semibold">Inbox</th>
+                        <th className="py-2 pr-3 text-right font-semibold">Pesan</th>
+                        <th className="py-2 font-semibold">Terakhir</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {stats.domains.map((item) => (
+                        <tr key={item.domain} className="border-t border-white/10">
+                          <td className="break-all py-2 pr-3 font-mono">{item.domain}</td>
+                          <td className="py-2 pr-3 text-right">{item.inboxCount}</td>
+                          <td className="py-2 pr-3 text-right">{item.messageCount}</td>
+                          <td className="py-2">
+                            {item.latestReceivedAt
+                              ? formatDistanceToNow(new Date(item.latestReceivedAt), { addSuffix: true })
+                              : '-'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
@@ -997,6 +1033,10 @@ export function AdminDashboard() {
               </div>
             </div>
 
+            <AdminBlocklist />
+
+            <AdminBackup />
+
             {/* ===== API & INTEGRATIONS ===== */}
             <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
               <h2 className="text-lg font-semibold text-white">API & Integrations</h2>
@@ -1007,8 +1047,8 @@ export function AdminDashboard() {
               <h3 className="mt-4 text-sm font-semibold text-white/90">GitHub OAuth</h3>
               <ol className="mt-3 list-inside list-decimal space-y-1.5 text-xs text-white/70">
                 <li>Buka <a href="https://github.com/settings/developers" target="_blank" rel="noopener noreferrer" className="text-blue-400 underline">GitHub OAuth Apps</a> → New OAuth App</li>
-                <li>Homepage URL: <code className="block w-full break-all rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">{apiAppUrl || window.location.origin}</code></li>
-                <li>Callback URL: <code className="block w-full break-all rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">{apiAppUrl || window.location.origin}/api/auth/github/callback</code></li>
+                <li>Homepage URL: <code className="block w-full break-all rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">{apiAppUrl || origin}</code></li>
+                <li>Callback URL: <code className="block w-full break-all rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">{apiAppUrl || origin}/api/auth/github/callback</code></li>
                 <li>Generate Client Secret, lalu isi di bawah</li>
               </ol>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -1026,8 +1066,8 @@ export function AdminDashboard() {
               <ol className="mt-3 list-inside list-decimal space-y-1.5 text-xs text-white/70">
                 <li>Buka <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" className="text-blue-400 underline">Google Cloud Console → Credentials</a> → Create Credentials → OAuth client ID</li>
                 <li>Application type: <b>Web application</b></li>
-                <li>Authorized JavaScript origins: <code className="block w-full break-all rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">{apiAppUrl || window.location.origin}</code></li>
-                <li>Authorized redirect URI: <code className="block w-full break-all rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">{apiAppUrl || window.location.origin}/api/auth/google/callback</code></li>
+                <li>Authorized JavaScript origins: <code className="block w-full break-all rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">{apiAppUrl || origin}</code></li>
+                <li>Authorized redirect URI: <code className="block w-full break-all rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px]">{apiAppUrl || origin}/api/auth/google/callback</code></li>
                 <li>Isi OAuth consent screen (scope cukup <b>email</b> + <b>profile</b>), lalu salin Client ID &amp; Secret ke bawah</li>
               </ol>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -1045,7 +1085,7 @@ export function AdminDashboard() {
                 <div>
                   <label className="text-xs font-semibold uppercase tracking-widest text-white/60">APP URL (kosongkan untuk auto-detect)</label>
                   <Input value={apiAppUrl} onChange={(e) => setApiAppUrl(e.target.value)} placeholder="https://domainkamu.com" className="mt-3 bg-black/30 text-white placeholder:text-white/40" />
-                  <p className="mt-1 text-[11px] text-white/50">Default: {window.location.origin}</p>
+                  <p className="mt-1 text-[11px] text-white/50">Default: {origin}</p>
                 </div>
                 <div className="flex items-end pb-2">
                   <div className="flex items-center gap-3">
