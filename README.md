@@ -13,6 +13,7 @@ Temporary email service with disposable inboxes. Built with Next.js.
 - **API key support** — GitHub or Google OAuth login → generate API keys → OpenAI-style API
 - **Blocklist** — drop mail by sender address, domain or name, or by recipient address
 - **Per-domain statistics** — inbox and message counts for each domain in the admin panel
+- **English and Indonesian** — follows the browser language, with a manual EN/ID switch
 - **Settings export/import** — move settings between Vercel and Cloudflare
 - **Automatic cleanup** — hourly removal of expired mail (Cloudflare only)
 
