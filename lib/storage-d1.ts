@@ -1,35 +1,34 @@
 import { getD1DatabaseOrThrow, type D1Database } from '@/lib/cloudflare';
 import type { StorageAdapter, StoredValue } from '@/lib/storage-types';
 
-const SCHEMA_SQL = `
-CREATE TABLE IF NOT EXISTS kv_store (
+const SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS kv_store (
   id TEXT PRIMARY KEY,
   value TEXT NOT NULL,
   expires_at INTEGER
-);
-CREATE TABLE IF NOT EXISTS list_meta (
+)`,
+  `CREATE TABLE IF NOT EXISTS list_meta (
   id TEXT PRIMARY KEY,
   expires_at INTEGER,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS list_items (
+)`,
+  `CREATE TABLE IF NOT EXISTS list_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   key TEXT NOT NULL,
   value TEXT NOT NULL,
   created_at INTEGER NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_list_items_key_created ON list_items(key, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_kv_expires ON kv_store(expires_at);
-`;
+)`,
+  `CREATE INDEX IF NOT EXISTS idx_list_items_key_created ON list_items(key, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_kv_expires ON kv_store(expires_at)`,
+];
 
-let schemaReady: Promise<void> | null = null;
+let schemaReady = false;
 
 const ensureSchema = async (db: D1Database) => {
-  if (!schemaReady) {
-    schemaReady = db.exec(SCHEMA_SQL).then(() => undefined);
-  }
-  await schemaReady;
+  if (schemaReady) return;
+  await db.batch(SCHEMA_STATEMENTS.map((statement) => db.prepare(statement)));
+  schemaReady = true;
 };
 
 const getDb = async () => {
