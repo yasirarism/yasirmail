@@ -156,6 +156,10 @@ npx wrangler secret put ADMIN_PASSWORD
 IMAP polling is not available on Cloudflare. Incoming mail uses the email worker in
 `worker/`, with `WEBHOOK_URL` set to `https://<app-domain>/api/webhook`.
 
+Set `WEBHOOK_SECRET` to the same random value on the app and the email worker to reject
+webhook calls without a matching `X-Webhook-Secret` header. When it is unset on the app,
+the webhook accepts any request. Deploy the email worker before the app.
+
 ## Tech Stack
 
 - Next.js 16 (App Router)

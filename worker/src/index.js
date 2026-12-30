@@ -75,7 +75,10 @@ export default {
 
         const response = await fetch(targetUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(env.WEBHOOK_SECRET ? { 'X-Webhook-Secret': env.WEBHOOK_SECRET.trim() } : {})
+          },
           body: JSON.stringify({
             from: parsedFrom,
             to: message.to,
