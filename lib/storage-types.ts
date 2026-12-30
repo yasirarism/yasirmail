@@ -1,5 +1,11 @@
 export type StoredValue = unknown;
 
+export type ListStats = {
+  key: string;
+  count: number;
+  latestReceivedAt: string | null;
+};
+
 export type StorageAdapter = {
   get(key: string): Promise<StoredValue | null>;
   set(key: string, value: StoredValue, options?: { ex?: number }): Promise<void>;
@@ -17,4 +23,5 @@ export type StorageAdapter = {
   ): Promise<number>;
   lclear(key: string): Promise<number>;
   keys(pattern: string): Promise<string[]>;
+  listStats(pattern: string): Promise<ListStats[]>;
 };

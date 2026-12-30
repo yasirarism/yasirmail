@@ -1,82 +1,48 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { inboxPattern } from '@/lib/storage-keys';
+import { isAdminRequest } from '@/lib/admin-session';
+import { getStoredDomains } from '@/lib/domains';
 import { storage } from '@/lib/storage';
-import { ADMIN_SESSION_COOKIE, isAdminSessionValid } from '@/lib/admin-auth';
+import { inboxPattern } from '@/lib/storage-keys';
 
-type InboxEmail = {
-  receivedAt?: string;
-};
-
-type AdminStats = {
+type InboxStats = {
   inboxCount: number;
   messageCount: number;
   latestReceivedAt: string | null;
 };
 
-const parseEmail = (value: unknown): InboxEmail | null => {
-  if (!value) return null;
-  if (typeof value === 'string') {
-    try {
-      return JSON.parse(value) as InboxEmail;
-    } catch {
-      return null;
-    }
-  }
-  if (typeof value === 'object') {
-    return value as InboxEmail;
-  }
-  return null;
-};
+const emptyStats = (): InboxStats => ({ inboxCount: 0, messageCount: 0, latestReceivedAt: null });
 
-const isAuthorized = async () => {
-  const cookieStore = await cookies();
-  const sessionToken = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
-  return isAdminSessionValid(sessionToken);
+const addInbox = (stats: InboxStats, count: number, latest: string | null) => {
+  stats.inboxCount += 1;
+  stats.messageCount += count;
+  if (latest && (!stats.latestReceivedAt || latest > stats.latestReceivedAt)) {
+    stats.latestReceivedAt = latest;
+  }
 };
 
 export async function GET() {
-  if (!(await isAuthorized())) {
+  if (!(await isAdminRequest())) {
     return new NextResponse('Unauthorized', { status: 401 });
   }
 
-  const keys = (await storage.keys(inboxPattern())) ?? [];
-  const inboxCount = keys.length;
+  const [inboxes, storedDomains] = await Promise.all([
+    storage.listStats(inboxPattern()),
+    getStoredDomains(),
+  ]);
+  const total = emptyStats();
+  const byDomain = new Map(storedDomains.map((domain) => [domain, emptyStats()]));
 
-  if (!keys.length) {
-    const emptyStats: AdminStats = {
-      inboxCount: 0,
-      messageCount: 0,
-      latestReceivedAt: null
-    };
-    return NextResponse.json(emptyStats);
+  for (const { key, count, latestReceivedAt } of inboxes) {
+    const domain = key.split('@').pop() || '';
+    const stats = byDomain.get(domain) || emptyStats();
+    byDomain.set(domain, stats);
+    addInbox(stats, count, latestReceivedAt);
+    addInbox(total, count, latestReceivedAt);
   }
 
-  const counts = await Promise.all(keys.map((key) => storage.llen(key)));
-  const messageCount = counts.reduce((total, count) => total + count, 0);
+  const domains = [...byDomain]
+    .map(([domain, stats]) => ({ domain, ...stats }))
+    .sort((a, b) => b.messageCount - a.messageCount || a.domain.localeCompare(b.domain));
 
-  const latestItems = await Promise.all(
-    keys.map((key) => storage.lrange(key, 0, 0))
-  );
-  let latestTimestamp: number | null = null;
-
-  latestItems.forEach((items) => {
-    const firstItem = Array.isArray(items) ? items[0] : null;
-    const parsed = parseEmail(firstItem);
-    if (!parsed?.receivedAt) return;
-    const timestamp = new Date(parsed.receivedAt).getTime();
-    if (!Number.isNaN(timestamp)) {
-      if (latestTimestamp === null || timestamp > latestTimestamp) {
-        latestTimestamp = timestamp;
-      }
-    }
-  });
-
-  const stats: AdminStats = {
-    inboxCount,
-    messageCount,
-    latestReceivedAt: latestTimestamp ? new Date(latestTimestamp).toISOString() : null
-  };
-
-  return NextResponse.json(stats);
+  return NextResponse.json({ ...total, domains });
 }

@@ -316,7 +316,19 @@ function ApiAccessContent() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
             <div className="brutal-chip" style={{ borderRadius: 8, justifyContent: 'flex-start', padding: '10px 12px', wordBreak: 'break-all', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }}>
               <span style={{ color: 'var(--brutal-accent)', fontWeight: 800 }}>GET</span>{' '}
+              <span style={{ color: 'var(--text-primary)' }}>/api/v1/domains</span>
+            </div>
+            <div className="brutal-chip" style={{ borderRadius: 8, justifyContent: 'flex-start', padding: '10px 12px', wordBreak: 'break-all', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }}>
+              <span style={{ color: 'var(--brutal-accent)', fontWeight: 800 }}>GET</span>{' '}
+              <span style={{ color: 'var(--text-primary)' }}>/api/v1/address?domain=domain.com</span>
+            </div>
+            <div className="brutal-chip" style={{ borderRadius: 8, justifyContent: 'flex-start', padding: '10px 12px', wordBreak: 'break-all', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }}>
+              <span style={{ color: 'var(--brutal-accent)', fontWeight: 800 }}>GET</span>{' '}
               <span style={{ color: 'var(--text-primary)' }}>/api/v1/inbox?address=nama@domain.com</span>
+            </div>
+            <div className="brutal-chip" style={{ borderRadius: 8, justifyContent: 'flex-start', padding: '10px 12px', wordBreak: 'break-all', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }}>
+              <span style={{ color: 'var(--brutal-accent)', fontWeight: 800 }}>GET</span>{' '}
+              <span style={{ color: 'var(--text-primary)' }}>/api/v1/otp?address=nama@domain.com</span>
             </div>
             <div className="brutal-chip" style={{ borderRadius: 8, justifyContent: 'flex-start', padding: '10px 12px', wordBreak: 'break-all', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }}>
               <span style={{ color: 'var(--brutal-accent)', fontWeight: 800 }}>GET</span>{' '}
@@ -344,7 +356,7 @@ function ApiAccessContent() {
           <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 8, background: 'var(--brutal-bg)', border: '1px solid var(--ink)', fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--text-primary)', wordBreak: 'break-all' }}>
             <span style={{ color: 'var(--text-muted)' }}># Replace with your API key</span><br />
             curl -H "Authorization: Bearer sk-vm-xxx..." \<br />
-            &nbsp;&nbsp;https://yourdomain.com/api/inbox?address=user@example.com
+            &nbsp;&nbsp;https://yourdomain.com/api/v1/inbox?address=user@example.com
           </div>
           <p style={{ marginTop: 10, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
             Generate an API key above by logging in with GitHub.
@@ -409,13 +421,16 @@ function ApiAccessContent() {
               onChange={(e) => {
                 const v = e.target.value;
                 setTesterEndpoint(v);
-                if (v === '/api/v1/inbox') setTesterParams('address=nama@domain.com');
-                else if (v === '/api/v1/retention') setTesterParams('');
+                if (v === '/api/v1/inbox' || v === '/api/v1/otp') setTesterParams('address=nama@domain.com');
+                else if (v === '/api/v1/retention' || v === '/api/v1/domains' || v === '/api/v1/address') setTesterParams('');
                 else if (v === '/api/v1/download') setTesterParams('address=nama@domain.com&emailId=uuid&type=email');
               }}
               style={{ width: '100%', marginTop: 6, padding: '8px 10px', borderRadius: 8, border: '2px solid var(--ink)', background: 'var(--surface)', color: 'var(--text-primary)', fontSize: '0.78rem' }}
             >
+              <option value="/api/v1/domains">GET /api/v1/domains</option>
+              <option value="/api/v1/address">GET /api/v1/address</option>
               <option value="/api/v1/inbox">GET /api/v1/inbox</option>
+              <option value="/api/v1/otp">GET /api/v1/otp</option>
               <option value="/api/v1/retention">GET /api/v1/retention</option>
               <option value="/api/v1/download">GET /api/v1/download</option>
             </select>

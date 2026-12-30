@@ -255,4 +255,22 @@ export const createD1Storage = (): StorageAdapter => ({
     }
     return validKeys;
   },
+
+  async listStats(pattern: string) {
+    const db = await getDb();
+    const result = await db
+      .prepare(
+        `SELECT i.key AS key, COUNT(*) AS count, MAX(i.created_at) AS latest
+         FROM list_meta m JOIN list_items i ON i.key = m.id
+         WHERE m.id LIKE ? ESCAPE ? AND (m.expires_at IS NULL OR m.expires_at > ?)
+         GROUP BY i.key`
+      )
+      .bind(patternToLike(pattern), '\\', Date.now())
+      .all<{ key: string; count: number; latest: number }>();
+    return (result.results || []).map((row) => ({
+      key: row.key,
+      count: Number(row.count),
+      latestReceivedAt: new Date(row.latest).toISOString(),
+    }));
+  },
 });

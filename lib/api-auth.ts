@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server';
 import { storage } from '@/lib/storage';
 import { apiKeyUserListKey, apiKeyHashKey } from '@/lib/api-keys-keys';
 import { hashApiKey, apiKeyFromHeader } from '@/lib/github-auth';
@@ -77,3 +78,9 @@ export const authenticateApiRequest = async (req: Request): Promise<ApiAuthResul
   }
   return null;
 };
+
+export const apiUnauthorized = () =>
+  NextResponse.json(
+    { error: 'Unauthorized. Provide a valid API key via Authorization: Bearer <key>' },
+    { status: 401 }
+  );

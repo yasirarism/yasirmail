@@ -11,6 +11,10 @@ Temporary email service with disposable inboxes. Built with Next.js.
 - **Theme system** — 3 themes: Neo Brutal (default), Glassmorphism, Neomorph
 - **Starfield background** — twinkling stars + shooting stars (theme-aware)
 - **API key support** — GitHub or Google OAuth login → generate API keys → OpenAI-style API
+- **Blocklist** — drop mail by sender address, domain or name, or by recipient address
+- **Per-domain statistics** — inbox and message counts for each domain in the admin panel
+- **Settings export/import** — move settings between Vercel and Cloudflare
+- **Automatic cleanup** — hourly removal of expired mail (Cloudflare only)
 
 ## Architecture
 
@@ -22,7 +26,7 @@ The system is **separated** into two distinct API layers:
 - The web UI never holds or exposes API keys
 
 ### Public API (Developers)
-- `/api/v1/inbox`, `/api/v1/download`, `/api/v1/retention` — for external developers
+- `/api/v1/*` — for external developers, see [Endpoints](#endpoints)
 - **Requires API key** via `Authorization: Bearer <key>` header (OpenAI-style)
 - Rate limiting: implement as needed (recommended)
 
@@ -40,17 +44,57 @@ curl -H "Authorization: Bearer vm-xxx..." \
   https://yourdomain.com/api/v1/inbox?address=nama@domain.com
 ```
 
+### Endpoints
+
+| Method | Path | Parameters | Description |
+|--------|------|------------|-------------|
+| GET | `/api/v1/domains` | – | Available domains |
+| GET | `/api/v1/address` | `domain` (optional) | Random address |
+| GET | `/api/v1/inbox` | `address` | Messages in an inbox |
+| DELETE | `/api/v1/inbox` | `address`, `emailId` | Delete one message |
+| GET | `/api/v1/otp` | `address` | Newest message containing an OTP; `otp` is `null` if there is none |
+| GET | `/api/v1/download` | `address`, `emailId`, `type` (`email` or `attachment`), `format=eml`, `index` | Download a message or attachment |
+| GET | `/api/v1/retention` | – | Retention setting |
+
+## Blocklist
+
+Set in **Admin → Daftar Blokir**, one rule per line. Matching mail is discarded without
+being stored, and the sender is not notified.
+
+| List | Rule | Matches |
+|------|------|---------|
+| Pengirim | `spam@example.com` | That address |
+| Pengirim | `example.com` | The domain and its subdomains |
+| Pengirim | `Promo` | Sender names containing the text |
+| Alamat Penerima | `admin` | `admin@` on every domain |
+| Alamat Penerima | `info@example.com` | That address only |
+
+Rules apply to new mail; stored messages are kept until they expire.
+
+## Moving Settings Between Deployments
+
+Use **Admin → Export & Import Pengaturan**: export on the old deployment, then import the
+file on the new one. Both deployments must run a version with this feature.
+
+- Included: branding, domains, retention, theme, Telegram, homepage lock, IMAP, OAuth
+  credentials and the blocklist. Importing overwrites the current values.
+- Not included: messages, API keys, `APP_URL` and environment variables.
+- The file contains secrets in plain text. Keep it private and delete it after importing.
+
 ## Environment Variables
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `MONGODB_URI` | Yes | MongoDB connection string |
+| `MONGODB_URI` | Node/Vercel | MongoDB connection string, not used on Cloudflare |
 | `GITHUB_CLIENT_ID` | No | GitHub OAuth App client ID |
 | `GITHUB_CLIENT_SECRET` | No | GitHub OAuth App client secret |
 | `GOOGLE_CLIENT_ID` | No | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | No | Google OAuth client secret |
 | `APP_URL` | No | Public base URL (auto-detect if not set) |
 | `REQUIRE_API_KEY` | No | Set to `1` to require keys on public API |
+| `ADMIN_PASSWORD` | Yes | Password for `/admin` |
+| `WEBHOOK_SECRET` | No | Rejects webhook calls without a matching `X-Webhook-Secret` header |
+| `STORAGE_DRIVER` | No | `d1` or `mongo` (already set to `d1` on Cloudflare) |
 
 ### GitHub OAuth Setup
 
@@ -152,6 +196,9 @@ npx wrangler login
 npm run cf:deploy
 npx wrangler secret put ADMIN_PASSWORD
 ```
+
+An hourly cron trigger permanently deletes messages older than the retention set in the
+admin panel (24 hours by default), along with expired sessions.
 
 IMAP polling is not available on Cloudflare. Incoming mail uses the email worker in
 `worker/`, with `WEBHOOK_URL` set to `https://<app-domain>/api/webhook`.

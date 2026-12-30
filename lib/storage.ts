@@ -56,6 +56,9 @@ export const storage: StorageAdapter = {
   async keys(pattern) {
     return (await getAdapter()).keys(pattern);
   },
+  async listStats(pattern) {
+    return (await getAdapter()).listStats(pattern);
+  },
 };
 
 export const isStorageConfigured = async () => {
