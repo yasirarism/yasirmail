@@ -196,7 +196,21 @@ const getRetentionSeconds = async () => {
   return settings?.seconds || 86400;
 };
 
+const isAuthorized = (req: Request) => {
+  const secret = process.env.WEBHOOK_SECRET?.trim();
+  if (!secret) return true;
+  const digest = (value: string) => crypto.createHash('sha256').update(value).digest();
+  return crypto.timingSafeEqual(
+    digest(req.headers.get('x-webhook-secret') || ''),
+    digest(secret)
+  );
+};
+
 export async function POST(req: Request) {
+  if (!isAuthorized(req)) {
+    return new NextResponse('Unauthorized', { status: 401 });
+  }
+
   try {
     const contentType = req.headers.get('content-type') || '';
     

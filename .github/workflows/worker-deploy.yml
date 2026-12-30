@@ -32,3 +32,16 @@ jobs:
             --var WEBHOOK_URL:${{ secrets.WEBHOOK_URL }}
             --var FORWARD_DOMAINS:${{ secrets.FORWARD_DOMAINS }}
             --var FORWARD_EMAIL:${{ secrets.FORWARD_EMAIL }}
+
+      - name: Set webhook secret
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+        run: |
+          if [ -z "$WEBHOOK_SECRET" ]; then
+            echo "::warning::Secret WEBHOOK_SECRET belum diset"
+            exit 0
+          fi
+          printf '%s' "$WEBHOOK_SECRET" | npx wrangler secret put WEBHOOK_SECRET

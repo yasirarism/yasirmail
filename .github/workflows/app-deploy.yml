@@ -33,3 +33,12 @@ jobs:
             exit 0
           fi
           printf '%s' "$ADMIN_PASSWORD" | npx wrangler secret put ADMIN_PASSWORD
+      - name: Set webhook secret
+        env:
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+        run: |
+          if [ -z "$WEBHOOK_SECRET" ]; then
+            echo "::warning::Secret WEBHOOK_SECRET belum diset, webhook menerima kiriman tanpa autentikasi"
+            exit 0
+          fi
+          printf '%s' "$WEBHOOK_SECRET" | npx wrangler secret put WEBHOOK_SECRET
