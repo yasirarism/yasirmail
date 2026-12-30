@@ -1287,6 +1287,7 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
             style={{
               position: 'fixed',
               inset: 0,
+              margin: 0,
               zIndex: 100,
               display: 'flex',
               alignItems: 'center',
