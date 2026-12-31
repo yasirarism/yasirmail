@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { toast } from 'sonner';
-import { RefreshCw, Copy, Mail, Loader2, Trash2, History, ChevronDown, X, Settings2, Download, Search, QrCode, Check } from 'lucide-react';
+import { RefreshCw, Copy, Mail, Loader2, Trash2, History, ChevronDown, X, Settings2, Download, Search, QrCode, Check, ShieldCheck, FolderOpen, Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import QRCode from 'qrcode';
 import { formatDistanceToNow } from 'date-fns';
@@ -598,44 +598,53 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
   }, [filterQuery]);
   
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 md:px-8 space-y-10">
-      {/* ===== EMAIL GENERATION CARD (Clean Centered Classic) ===== */}
-      <div
-        className="brutal-card-lg max-w-xl mx-auto"
-        style={{ padding: '28px 24px 24px', textAlign: 'left', position: 'relative', zIndex: 10 }}
-      >
-        {/* Label + settings row */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <span
-            style={{
-              fontSize: '0.68rem',
-              fontWeight: 800,
-              textTransform: 'uppercase',
-              letterSpacing: '0.1em',
-              color: 'var(--text-muted)',
-              margin: 0,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              fontFamily: 'var(--font-mono)',
-            }}
-          >
-            <Mail className="h-3.5 w-3.5" style={{ color: 'var(--brutal-accent)' }} />
-            {t.yourTemporaryEmail}
-          </span>
-          <button
-            type="button"
-            onClick={() => setIsAddDomainOpen(true)}
-            className="brutal-btn brutal-btn-white"
-            style={{ padding: '5px 12px', fontSize: '0.75rem', fontFamily: 'var(--font-sans)', display: 'flex', alignItems: 'center', gap: 5 }}
-          >
-            <Settings2 className="h-3.5 w-3.5" />
-            {t.settingsTitle}
-          </button>
+    <div className="w-full max-w-6xl mx-auto px-4 md:px-8">
+      {/* ===== EMAIL + INBOX: one big glass panel (mockup) ===== */}
+      <div id="buat-email" className="brutal-card-lg ym-main-panel" style={{ position: 'relative', zIndex: 10, scrollMarginTop: 96 }}>
+      <div style={{ padding: '30px 30px 6px', textAlign: 'left' }}>
+        {/* Panel header: glass icon + title + Aktif indicator */}
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, marginBottom: 22, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
+            <span className="ym-icon-badge" style={{ width: 58, height: 58, borderRadius: '50%' }}>
+              <Mail className="h-6 w-6" />
+            </span>
+            <span>
+              <span style={{ display: 'block', fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+                {t.yourTemporaryEmail}
+              </span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)', fontSize: '0.92rem', marginTop: 3 }}>
+                <Clock className="h-4 w-4" />
+                {t.validFor} {retentionLabel}
+              </span>
+            </span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <button
+              type="button"
+              onClick={() => setIsAddDomainOpen(true)}
+              title={t.settingsTitle}
+              className="brutal-btn brutal-btn-white"
+              style={{ padding: '8px 12px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 5 }}
+            >
+              <Settings2 className="h-4 w-4" />
+              <span className="hidden sm:inline">{t.settingsTitle}</span>
+            </button>
+            <div style={{ textAlign: 'right' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: '#4ade80', fontWeight: 700, fontSize: '0.98rem' }}>
+                <span style={{ width: 9, height: 9, borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 10px #22c55e' }} />
+                {t.retentionActive}
+              </span>
+              <div className="theme-progress-track" style={{ width: 150, height: 6, borderRadius: 999, marginTop: 9, overflow: 'hidden' }}>
+                <div className="theme-progress-fill" style={{ width: '72%', height: '100%', borderRadius: 999 }} />
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Address input row */}
-        <div style={{ display: 'flex', alignItems: 'center', background: 'var(--surface)', border: '2px solid var(--ink)', borderRadius: 12, minWidth: 0, boxShadow: 'var(--brutal-shadow-sm)', marginBottom: 12 }}>
+        {/* Address field + Salin/Baru row */}
+        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'stretch' }}>
+        <div className="ym-address-field" style={{ display: 'flex', alignItems: 'center', flex: '1 1 340px', minWidth: 0 }}>
+          <Mail className="h-6 w-6 shrink-0" style={{ color: '#7dd3fc', marginLeft: 18 }} />
           <input
             type="text"
             value={address.split('@')[0]}
@@ -650,16 +659,16 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', padding: '12px 4px 12px 14px', fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.96rem', color: 'var(--text-primary)', minWidth: 0 }}
+            style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', padding: '18px 4px 18px 14px', fontWeight: 700, fontSize: 'clamp(1.05rem, 2.6vw, 1.45rem)', color: 'var(--text-primary)', minWidth: 0 }}
           />
-          <span style={{ padding: '0 2px', fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: '1rem', color: 'var(--brutal-accent)', flexShrink: 0, userSelect: 'none' }}>
+          <span style={{ padding: '0 2px', fontWeight: 700, fontSize: 'clamp(1.05rem, 2.6vw, 1.45rem)', color: '#60a5fa', flexShrink: 0, userSelect: 'none' }}>
             @
           </span>
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <button
               type="button"
               onClick={() => setShowDomainMenu((prev) => !prev)}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '12px 12px 12px 4px', border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '18px 16px 18px 4px', border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: 700, fontSize: 'clamp(1rem, 2.4vw, 1.35rem)', color: '#60a5fa', whiteSpace: 'nowrap' }}
             >
               {domain}
               <ChevronDown className="h-3 w-3" style={{ transition: 'transform 0.15s', transform: showDomainMenu ? 'rotate(180deg)' : 'none' }} />
@@ -674,7 +683,7 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
                     initial={{ opacity: 0, y: 10, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.98 }}
-                    style={{ position: 'absolute', zIndex: 50, right: 0, top: '100%', marginTop: 6, width: 250, borderRadius: 12, border: '2px solid var(--ink)', background: 'var(--surface)', boxShadow: 'var(--brutal-shadow-lg)', overflow: 'hidden' }}
+                    style={{ position: 'absolute', zIndex: 50, right: 0, top: '100%', marginTop: 6, width: 250, borderRadius: 12, border: '1px solid var(--brutal-divider)', background: 'var(--surface)', boxShadow: 'var(--brutal-shadow-lg)', overflow: 'hidden' }}
                   >
                     <div className="max-h-60 overflow-y-auto custom-scrollbar p-2 space-y-1">
                       {savedDomains.map((d) => (
@@ -716,8 +725,52 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
             </AnimatePresence>
           </div>
         </div>
+          <button
+            type="button"
+            onClick={copyAddress}
+            className={copiedAddress ? 'brutal-btn brutal-btn-copied ym-btn-gradient' : 'brutal-btn brutal-btn-accent ym-btn-gradient'}
+            style={{
+              padding: '14px 30px',
+              fontSize: '1.02rem',
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 9,
+            }}
+          >
+            {copiedAddress ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0" />}
+            <span style={{ whiteSpace: 'nowrap' }}>
+              {copiedAddress ? (locale === 'id' ? 'Tersalin!' : 'Copied!') : t.copy}
+            </span>
+          </button>
 
-        {/* Domain status line: selalu tampil (checking / aktif + sisa hari / expired / unavailable) */}
+          <button
+            type="button"
+            onClick={generateAddress}
+            title={t.generateNewEmail}
+            className="brutal-btn brutal-btn-white ym-btn-outline"
+            style={{ padding: '14px 26px', display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: '1.02rem', flexShrink: 0 }}
+          >
+            <RefreshCw className="h-5 w-5 shrink-0" />
+            <span>{locale === 'id' ? 'Baru' : 'New'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openQrModal}
+            title="QR Code"
+            className="brutal-btn brutal-btn-white ym-btn-outline"
+            style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+          >
+            <QrCode className="h-5 w-5 shrink-0" />
+          </button>
+        </div>
+        <p style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: 16 }}>
+          <ShieldCheck className="h-4 w-4 shrink-0" style={{ color: '#7dd3fc' }} />
+          {t.autoDeleteNote}
+        </p>
+        {/* Domain status line */}
         {domainExpirationDate && isDomainExpired ? (
           <div
             style={{
@@ -728,8 +781,8 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
               border: '2px solid #d93025',
               borderRadius: 10,
               padding: '8px 12px',
-              marginBottom: 14,
-              fontSize: '0.78rem',
+              marginTop: 12,
+              fontSize: '0.8rem',
               fontWeight: 700,
               color: '#d93025',
             }}
@@ -738,7 +791,7 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
             {t.domainStatusExpired}
           </div>
         ) : (
-          <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 14 }}>
+          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 10 }}>
             {domainExpirationDate && domainDaysLeft !== null ? (
               <>
                 📅 <strong>{domain}</strong> &middot; {t.domainStatusEndsOn}{' '}
@@ -755,72 +808,29 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
             )}
           </p>
         )}
-
-        {/* Action Row: Copy Address (Fixed width/flex) + New + QR Code */}
-        <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-          <button
-            type="button"
-            onClick={copyAddress}
-            className={copiedAddress ? 'brutal-btn brutal-btn-copied' : 'brutal-btn brutal-btn-accent'}
-            style={{
-              flex: 1,
-              padding: '12px 14px',
-              background: copiedAddress ? 'var(--brutal-success)' : 'var(--brutal-accent)',
-              color: 'var(--brutal-on-accent)',
-              fontSize: '0.9rem',
-              fontWeight: 800,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              transition: 'background 0.18s, color 0.18s',
-            }}
-          >
-            {copiedAddress ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0" />}
-            <span style={{ whiteSpace: 'nowrap' }}>
-              {copiedAddress ? (locale === 'id' ? 'Tersalin!' : 'Copied!') : t.copy}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={generateAddress}
-            title={t.generateNewEmail}
-            className="brutal-btn brutal-btn-white"
-            style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, fontSize: '0.85rem', flexShrink: 0 }}
-          >
-            <RefreshCw className="h-4 w-4 shrink-0" />
-            <span>{locale === 'id' ? 'Baru' : 'New'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={openQrModal}
-            title="QR Code"
-            className="brutal-btn brutal-btn-white"
-            style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
-          >
-            <QrCode className="h-4 w-4 shrink-0" />
-          </button>
-        </div>
       </div>
 
-      {/* ===== STATS CARDS (Classic Single Source of Truth) ===== */}
-      <div className="max-w-3xl mx-auto w-full" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+      {/* ===== STATS (slim row inside panel) ===== */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, padding: '18px 30px 0' }}>
         <BrutalStat icon="📧" value={emails.length} label={t.statsEmailsReceived} />
         <BrutalStat icon="🌐" value={savedDomains.length} label={t.statsActiveDomains} />
         <BrutalStat icon="🔐" value={t.statsInstant} label={t.statsOtp} />
       </div>
 
       {/* ===== INBOX SECTION ===== */}
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 max-w-3xl mx-auto">
+      <div style={{ padding: '26px 30px 30px' }}>
+        <div className="flex flex-wrap items-center justify-between gap-3" style={{ marginBottom: 18 }}>
           <div className="flex items-center gap-3" style={{ minWidth: 0 }}>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+            <span className="ym-icon-badge" style={{ width: 46, height: 46, borderRadius: 14 }}>
+              <FolderOpen className="h-5 w-5" />
+            </span>
+            <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
               {t.inboxLabel}
             </h2>
+            <span className="brutal-chip ym-count-chip">{emailCount}</span>
+            {unreadCount > 0 && <span className="brutal-chip ym-count-chip">{unreadCount} {t.inboxCountUnread}</span>}
             <span
-              style={{ width: 8, height: 8, borderRadius: '50%', background: loading ? 'var(--brutal-accent-2)' : 'var(--brutal-success)', border: '1.5px solid var(--ink)', flexShrink: 0, transition: 'background 0.3s' }}
+              style={{ width: 8, height: 8, borderRadius: '50%', background: loading ? 'var(--brutal-accent-2)' : 'var(--brutal-success)', flexShrink: 0, transition: 'background 0.3s', boxShadow: '0 0 8px rgba(34,197,94,0.8)' }}
             />
             <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', display: 'inline-block', minWidth: 96, whiteSpace: 'nowrap' }}>
               {loading ? t.syncing : t.live}
@@ -831,11 +841,11 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
               type="button"
               onClick={() => setShowHistory((prev) => !prev)}
               title={t.historyTitle}
-              style={{ position: 'relative', width: 38, height: 38, borderRadius: 10, border: '2px solid var(--ink)', background: showHistory ? 'var(--brutal-accent)' : 'var(--surface)', color: showHistory ? 'var(--brutal-on-accent)' : 'var(--text-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--brutal-shadow-sm)', transition: 'transform 0.12s, box-shadow 0.12s, background 0.12s' }}
+              style={{ position: 'relative', width: 38, height: 38, borderRadius: 10, border: '1px solid var(--brutal-divider)', background: showHistory ? 'var(--brutal-accent)' : 'var(--surface)', color: showHistory ? 'var(--brutal-on-accent)' : 'var(--text-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--brutal-shadow-sm)', transition: 'transform 0.12s, box-shadow 0.12s, background 0.12s' }}
             >
               <History className="h-4 w-4" />
               {history.length > 0 && (
-                <span style={{ position: 'absolute', top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 999, background: 'var(--brutal-accent-2)', border: '2px solid var(--ink)', color: 'var(--brutal-on-accent)', fontSize: '0.6rem', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 3px' }}>
+                <span style={{ position: 'absolute', top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 999, background: 'var(--brutal-accent-2)', border: '2px solid var(--ink)', color: '#fff', fontSize: '0.6rem', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 3px' }}>
                   {history.length}
                 </span>
               )}
@@ -844,18 +854,29 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
               type="button"
               onClick={() => fetchEmails(true)}
               disabled={loading}
-              className="brutal-btn brutal-btn-white"
-              style={{ padding: '8px 16px', fontSize: '0.8rem', fontFamily: 'var(--font-sans)' }}
+              className="brutal-btn brutal-btn-white ym-btn-outline"
+              style={{ padding: '9px 16px', fontSize: '0.88rem' }}
             >
               <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
               {t.refresh}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowFilter((prev) => !prev)}
+              aria-pressed={showFilter}
+              aria-label={t.inboxFilterPlaceholder}
+              title={t.inboxFilterPlaceholder}
+              className="brutal-btn brutal-btn-white ym-btn-outline"
+              style={{ width: 40, height: 40, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Search className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         {/* Search/filter */}
         {(showFilter || filterQuery) && (
-          <div className="max-w-3xl mx-auto" style={{ marginBottom: 12 }}>
+          <div style={{ marginBottom: 14 }}>
             <div style={{ position: 'relative' }}>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
               <input
@@ -869,41 +890,16 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
           </div>
         )}
 
-        {/* Email list (ruangmail email-card style) */}
-        <div className="max-w-3xl mx-auto" style={{ background: 'var(--surface)', border: '2px solid var(--ink)', borderRadius: 14, boxShadow: 'var(--brutal-shadow-sm)', overflow: 'hidden' }}>
-          <div className="flex items-center justify-between gap-2" style={{ padding: '12px 16px', borderBottom: '2px solid var(--ink)', background: 'var(--brutal-bg)' }}>
-            <h3 style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
-              <Mail className="h-4 w-4" style={{ color: 'var(--brutal-accent)' }} />
-              {t.inboxLabel}
-              <span className="brutal-chip" style={{ fontSize: '0.68rem' }}>
-                {t.inboxCountTotal}: {emailCount}
-              </span>
-              {unreadCount > 0 && (
-                <span className="brutal-chip" style={{ fontSize: '0.68rem', background: 'var(--brutal-accent)', color: 'var(--brutal-on-accent)' }}>
-                  {t.inboxCountUnread}: {unreadCount}
-                </span>
-              )}
-            </h3>
-            <button
-              type="button"
-              onClick={() => setShowFilter((prev) => !prev)}
-              aria-pressed={showFilter}
-              aria-label={t.inboxFilterPlaceholder}
-              title={t.inboxFilterPlaceholder}
-              style={{ width: 34, height: 34, borderRadius: 8, border: '2px solid var(--ink)', background: showFilter ? 'var(--brutal-accent)' : 'var(--surface)', color: showFilter ? 'var(--brutal-on-accent)' : 'var(--text-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--brutal-shadow-sm)', transition: 'transform 0.12s, box-shadow 0.12s' }}
-            >
-              <Search className="h-4 w-4" />
-            </button>
-          </div>
-
+        {/* Email list: glass rows */}
+        <div>
           <AnimatePresence mode="popLayout">
             {filteredEmails.length === 0 ? (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '48px 16px', gap: 8 }}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '34px 16px 10px', gap: 8 }}
               >
-                <div style={{ border: '3px dashed var(--ink)', borderRadius: 'var(--brutal-radius)', padding: '32px 40px', opacity: 0.55, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+                <div className="ym-empty" style={{ padding: '36px 44px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
                   {loading ? (
                     <Loader2 className="h-8 w-8 animate-spin" style={{ color: 'var(--brutal-accent)' }} />
                   ) : (
@@ -930,47 +926,40 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, x: -20 }}
                     onClick={() => openEmail(email)}
+                    className="ym-email-row"
                     style={{
                       position: 'relative',
-                      opacity: isUnread ? 1 : 0.75,
-                      background: 'var(--surface)',
-                      padding: '14px 16px',
+                      opacity: isUnread ? 1 : 0.78,
+                      padding: '18px 20px',
                       cursor: 'pointer',
-                      borderLeft: '4px solid transparent',
-                      borderBottom: '1px solid var(--brutal-divider)',
-                      transition: 'background 0.1s, transform 0.15s',
+                      marginBottom: 12,
+                      transition: 'background 0.15s, transform 0.15s, border-color 0.15s',
                     }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'var(--brutal-accent-light)';
-                      e.currentTarget.style.borderLeftColor = 'var(--brutal-accent)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'var(--surface)';
-                      e.currentTarget.style.borderLeftColor = 'transparent';
-                    }}
+                    onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; }}
                   >
                     {isUnread && (
-                      <span style={{ position: 'absolute', top: 12, right: 14, background: '#1a1a1a', color: '#faae2a', fontSize: '0.58rem', fontWeight: 800, padding: '2px 8px', borderRadius: 'var(--brutal-radius-full)', letterSpacing: '0.06em', fontFamily: 'var(--font-mono)' }}>
+                      <span className="ym-new-badge" style={{ position: 'absolute', top: 16, right: 18 }}>
                         {t.unreadBadge}
                       </span>
                     )}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4, gap: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                        <div style={{ width: 30, height: 30, borderRadius: '50%', background: 'var(--brutal-accent)', border: '1.5px solid var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, flexShrink: 0, color: 'var(--brutal-on-accent)', fontWeight: 800 }}>
+                        <div className="ym-avatar" style={{ width: 48, height: 48, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0, color: '#fff', fontWeight: 800 }}>
                           {sender.name.charAt(0).toUpperCase()}
                         </div>
-                        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontSize: '1.02rem', fontWeight: 700, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {sender.label}
                         </span>
                       </div>
-                      <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)', flexShrink: 0, fontFamily: 'var(--font-mono)' }}>
+                      <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', flexShrink: 0, marginTop: isUnread ? 30 : 4 }}>
                         {new Date(email.receivedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
-                    <p style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 3, paddingLeft: 38, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <p style={{ fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 3, paddingLeft: 62, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {email.subject || '(Tanpa Subjek)'}
                     </p>
-                    <div style={{ paddingLeft: 38, minHeight: '1.2em', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ paddingLeft: 62, minHeight: '1.2em', display: 'flex', alignItems: 'center', gap: 8 }}>
                       {otp ? (
                         <button
                           type="button"
@@ -984,17 +973,17 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
                             alignItems: 'center',
                             gap: 5,
                             padding: '4px 14px',
-                            background: 'var(--brutal-accent)',
-                            color: 'var(--brutal-on-accent)',
-                            border: '1.5px solid var(--ink)',
-                            borderRadius: 6,
+                            background: 'linear-gradient(90deg,#2563eb,#9333ea)',
+                            color: '#fff',
+                            border: '1px solid rgba(147,197,253,0.5)',
+                            borderRadius: 10,
                             fontFamily: 'var(--font-mono)',
                             fontWeight: 800,
                             fontSize: '0.92rem',
                             cursor: 'pointer',
                             letterSpacing: '0.12em',
                             transition: 'all 0.15s',
-                            boxShadow: '2px 2px 0 var(--ink)',
+                            boxShadow: '0 0 16px rgba(59,130,246,0.45)',
                           }}
                         >
                           {otp}
@@ -1012,7 +1001,7 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
                         }}
                         disabled={deletingEmailId === email.id}
                         title="Delete"
-                        style={{ marginLeft: 'auto', width: 28, height: 28, borderRadius: 8, border: '2px solid var(--ink)', background: 'var(--surface)', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'color 0.12s, background 0.12s' }}
+                        style={{ marginLeft: 'auto', width: 28, height: 28, borderRadius: 8, border: '1px solid var(--brutal-divider)', background: 'var(--surface)', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'color 0.12s, background 0.12s' }}
                         onMouseEnter={(e) => { e.currentTarget.style.color = '#d93025'; e.currentTarget.style.background = 'rgba(217,48,37,0.1)'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'var(--surface)'; }}
                       >
@@ -1030,7 +1019,7 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
           </AnimatePresence>
 
           {filteredEmails.length > pageSize && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '2px solid var(--ink)', padding: '10px 12px', fontSize: '0.75rem', marginTop: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--brutal-divider)', padding: '12px 4px 2px', fontSize: '0.75rem', marginTop: 8 }}>
               <span style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                 Page {currentPage}/{totalPages}
               </span>
@@ -1058,6 +1047,7 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
           )}
         </div>
       </div>
+      </div>
 
       {/* ===== EMAIL READER MODAL (ruangmail style popup) ===== */}
       <AnimatePresence>
@@ -1075,10 +1065,10 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
               transition={{ duration: 0.2 }}
               onClick={(event) => event.stopPropagation()}
-              style={{ background: 'var(--surface)', border: '2px solid var(--ink)', boxShadow: 'var(--brutal-shadow-xl)', borderRadius: 'var(--brutal-radius-2xl)', width: '100%', maxWidth: 800, maxHeight: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+              style={{ background: 'var(--surface)', border: '1px solid var(--brutal-divider)', boxShadow: 'var(--brutal-shadow-xl)', borderRadius: 'var(--brutal-radius-2xl)', width: '100%', maxWidth: 800, maxHeight: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
             >
               {/* Modal header */}
-              <div style={{ padding: '16px 20px', borderBottom: '2px solid var(--ink)', background: 'var(--brutal-bg)', flexShrink: 0 }}>
+              <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--brutal-divider)', background: 'var(--brutal-bg)', flexShrink: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
                   <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.3, flex: 1, minWidth: 0 }}>
                     {selectedEmail.subject || '(Tanpa Subjek)'}
@@ -1087,7 +1077,7 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
                     type="button"
                     onClick={() => setSelectedEmail(null)}
                     aria-label="Close"
-                    style={{ width: 32, height: 32, borderRadius: 'var(--brutal-radius-full)', border: '2px solid var(--ink)', background: 'var(--surface)', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 15, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.15s' }}
+                    style={{ width: 32, height: 32, borderRadius: 'var(--brutal-radius-full)', border: '1px solid var(--brutal-divider)', background: 'var(--surface)', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 15, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.15s' }}
                     onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--brutal-surface-2)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--surface)'; e.currentTarget.style.color = 'var(--text-muted)'; }}
                   >
@@ -1139,7 +1129,7 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
               </div>
 
               {/* Modal footer actions */}
-              <div style={{ padding: '12px 20px', borderTop: '2px solid var(--ink)', background: 'var(--brutal-bg)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, flexShrink: 0 }}>
+              <div style={{ padding: '12px 20px', borderTop: '1px solid var(--brutal-divider)', background: 'var(--brutal-bg)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, flexShrink: 0 }}>
                 <button
                   type="button"
                   onClick={() => deleteEmail(selectedEmail.id)}
@@ -1198,8 +1188,8 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
               transition={{ duration: 0.08, ease: 'easeOut' }}
               style={{ position: 'fixed', zIndex: 100, top: 80, right: 24 }}
             >
-              <div style={{ width: 'min(22rem, calc(100vw - 48px))', borderRadius: 14, border: '2px solid var(--ink)', background: 'var(--surface)', boxShadow: 'var(--brutal-shadow-lg)', overflow: 'hidden' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '12px 16px', borderBottom: '2px solid var(--ink)', background: 'var(--brutal-bg)' }}>
+              <div style={{ width: 'min(22rem, calc(100vw - 48px))', borderRadius: 14, border: '1px solid var(--brutal-divider)', background: 'var(--surface)', boxShadow: 'var(--brutal-shadow-lg)', overflow: 'hidden' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '12px 16px', borderBottom: '1px solid var(--brutal-divider)', background: 'var(--brutal-bg)' }}>
                   <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
                     <History className="h-4 w-4" style={{ color: 'var(--brutal-accent)' }} />
                     {t.historyTitle}
@@ -1221,7 +1211,7 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
                       type="button"
                       onClick={() => setShowHistory(false)}
                       aria-label="Close history"
-                      style={{ width: 28, height: 28, borderRadius: 8, border: '2px solid var(--ink)', background: 'var(--surface)', color: 'var(--text-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                      style={{ width: 28, height: 28, borderRadius: 8, border: '1px solid var(--brutal-divider)', background: 'var(--surface)', color: 'var(--text-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -1264,7 +1254,7 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
                             setHistory(newHist);
                             localStorage.setItem('dispo_history', JSON.stringify(newHist));
                           }}
-                          style={{ marginRight: 6, width: 28, height: 28, borderRadius: 8, border: '2px solid var(--ink)', background: 'var(--surface)', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: 0.7, transition: 'color 0.12s, opacity 0.12s' }}
+                          style={{ marginRight: 6, width: 28, height: 28, borderRadius: 8, border: '1px solid var(--brutal-divider)', background: 'var(--surface)', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: 0.7, transition: 'color 0.12s, opacity 0.12s' }}
                           onMouseEnter={(e) => { e.currentTarget.style.color = '#d93025'; e.currentTarget.style.opacity = '1'; }}
                           onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.opacity = '0.7'; }}
                         >
@@ -1365,11 +1355,11 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
 
 function BrutalStat({ icon, value, label }: { icon: React.ReactNode; value: React.ReactNode; label: React.ReactNode }) {
   return (
-    <div className="brutal-card" style={{ padding: '18px 14px', textAlign: 'center' }}>
-      <div style={{ width: 44, height: 44, borderRadius: 10, border: '2px solid var(--ink)', background: 'var(--brutal-accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px', fontSize: '1.15rem' }}>
+    <div className="brutal-card ym-stat" style={{ padding: '14px 12px', textAlign: 'center' }}>
+      <div className="ym-icon-badge" style={{ width: 40, height: 40, borderRadius: 12, margin: '0 auto 9px', fontSize: '1.05rem' }}>
         {icon}
       </div>
-      <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginBottom: 6, fontFamily: 'var(--font-mono)', wordBreak: 'break-word' }}>
+      <div style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginBottom: 5, wordBreak: 'break-word' }}>
         {value}
       </div>
       <div style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)' }}>

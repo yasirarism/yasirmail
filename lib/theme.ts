@@ -5,7 +5,7 @@ export const THEME_EVENT = 'vaultmail-theme-change';
 export const VISUAL_THEMES = ['brutal', 'glass', 'neomorph', 'candy'] as const;
 
 export type VisualTheme = (typeof VISUAL_THEMES)[number];
-export const DEFAULT_THEME: VisualTheme = 'brutal';
+export const DEFAULT_THEME: VisualTheme = 'glass';
 
 export const isVisualTheme = (value: string | null): value is VisualTheme =>
   value === 'brutal' || value === 'glass' || value === 'neomorph' || value === 'candy';

@@ -35,10 +35,15 @@ export const normalizeThemeVersion = (value: unknown): number => {
   return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : INITIAL_THEME_VERSION;
 };
 
-// 'glass' was the hardcoded default before the brutal redesign. Treat a stored
-// legacy 'glass' (or an explicit one) as "no explicit preference" so the site
-// resolves to the new DEFAULT_THEME (brutal) instead of flipping on load.
-const LEGACY_DEFAULT_THEME = 'glass';
+// 'brutal' was the hardcoded default before the dark glass-neon redesign.
+// Treat a stored legacy 'brutal' as "no explicit preference" so the site
+// resolves to the new DEFAULT_THEME (glass) instead of flipping on load.
+const LEGACY_DEFAULT_THEME = 'brutal';
+
+// Offset added to the stored theme version so every visitor is moved to the
+// new glass default once; admin saves keep incrementing the stored version,
+// so the effective version still rises on each admin change.
+const THEME_VERSION_OFFSET = 1000;
 
 export const getStoredThemeSettings = async (): Promise<{
   defaultTheme: VisualTheme;
@@ -46,7 +51,7 @@ export const getStoredThemeSettings = async (): Promise<{
 }> => {
   try {
     if (!(await isStorageConfigured())) {
-      return { defaultTheme: DEFAULT_THEME, themeVersion: INITIAL_THEME_VERSION };
+      return { defaultTheme: DEFAULT_THEME, themeVersion: INITIAL_THEME_VERSION + THEME_VERSION_OFFSET };
     }
     const stored = await storage.get(THEME_SETTINGS_KEY);
     const settings = parseThemeSettings(stored);
@@ -56,10 +61,10 @@ export const getStoredThemeSettings = async (): Promise<{
         typeof value === 'string' && isVisualTheme(value) && value !== LEGACY_DEFAULT_THEME
           ? value
           : DEFAULT_THEME,
-      themeVersion: normalizeThemeVersion(settings?.themeVersion)
+      themeVersion: normalizeThemeVersion(settings?.themeVersion) + THEME_VERSION_OFFSET
     };
   } catch {
-    return { defaultTheme: DEFAULT_THEME, themeVersion: INITIAL_THEME_VERSION };
+    return { defaultTheme: DEFAULT_THEME, themeVersion: INITIAL_THEME_VERSION + THEME_VERSION_OFFSET };
   }
 };
 

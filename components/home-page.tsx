@@ -2,7 +2,7 @@
 
 import { InboxInterface } from "@/components/inbox-interface";
 import { Starfield } from "@/components/starfield";
-import { Menu, Zap, Shield, Globe, Code2, Mail, Sun, Moon, Sparkles, Github, Wrench, Send } from "lucide-react";
+import { Menu, Zap, Shield, ShieldCheck, Lock, Code2, Mail, Sun, Moon, Sparkles, Github, Wrench, Send, Check, ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
@@ -24,7 +24,7 @@ export function HomePage({ initialAddress }: HomePageProps) {
   const [showMenu, setShowMenu] = useState(false);
   const [retentionSeconds, setRetentionSeconds] = useState(86400);
   const [customAppName, setCustomAppName] = useState<string | null>(null);
-  const [heroTitle, setHeroTitle] = useState('Temp Mail');
+  const [heroTitle, setHeroTitle] = useState('');
   const [heroDescription, setHeroDescription] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const { theme, setTheme } = useVisualTheme();
@@ -101,7 +101,7 @@ export function HomePage({ initialAddress }: HomePageProps) {
 
   // Tick text — uses announcement if set, else description
   // Panel admin menyimpan teks bawaan Inggris; anggap sebagai belum diubah supaya ikut bahasa
-  const isCustomDescription = heroDescription && heroDescription !== getTranslations('en').heroSubtitle;
+  const isCustomDescription = heroDescription && heroDescription !== getTranslations('en').heroSubtitle && heroDescription !== getTranslations('id').heroSubtitle;
   const description = isCustomDescription ? heroDescription : t.heroSubtitle;
   const tickerText = announcement || description;
 
@@ -110,18 +110,33 @@ export function HomePage({ initialAddress }: HomePageProps) {
       {/* Space background: twinkling stars + shooting stars (theme-aware) */}
       <Starfield density={0.7} />
       {/* ========== NAVBAR ========== */}
-      <header className="sticky top-0 z-50" style={{ background: 'var(--brutal-accent)', borderBottom: '2px solid var(--ink)' }}>
-        <div className="max-w-6xl mx-auto px-4 h-[62px] flex items-center justify-between">
+      <header className="sticky top-0 z-50 ym-header">
+        <div className="max-w-7xl mx-auto px-4 h-[72px] flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 no-underline" style={{ color: 'var(--brutal-on-accent)' }}>
             <div style={{ width: 38, height: 38, borderRadius: 12, background: 'linear-gradient(135deg, rgba(56,189,248,0.85) 0%, rgba(129,140,248,0.75) 55%, rgba(167,139,250,0.85) 100%)', backdropFilter: 'blur(10px) saturate(160%)', WebkitBackdropFilter: 'blur(10px) saturate(160%)', border: '1px solid rgba(255,255,255,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, boxShadow: '0 0 18px rgba(56, 189, 248, 0.75), 0 0 34px rgba(167, 139, 250, 0.45), inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -8px 14px rgba(255,255,255,0.18)' }}>
               <Mail className="h-5 w-5" style={{ color: '#ffffff', filter: 'drop-shadow(0 0 6px rgba(255,255,255,0.9))' }} />
             </div>
-            <span style={{ fontSize: '1.1rem', fontWeight: 700, letterSpacing: '-0.03em' }}>{resolvedAppName}</span>
+            <span style={{ fontSize: '1.35rem', fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--text-primary)' }}>
+              {resolvedAppName.endsWith('Mail') ? <>{resolvedAppName.slice(0, -4)}<span className="ym-gradient-text">Mail</span></> : resolvedAppName}
+              <span className="ym-gradient-text">.</span>
+            </span>
+            <span className="ym-pill hidden lg:inline-flex" style={{ marginLeft: 10 }}>
+              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 8px #22c55e' }} />
+              {t.freeBadge}
+            </span>
           </Link>
+
+          <nav className="hidden xl:flex items-center gap-8" style={{ fontSize: '0.95rem', fontWeight: 600 }}>
+            <a href="#top" className="ym-nav-link ym-nav-active">{t.navHome}</a>
+            <a href="#cara-pakai-section" className="ym-nav-link">{t.navHow}</a>
+            <a href="#fitur" className="ym-nav-link">{t.navFeatures}</a>
+            <a href="#cara-pakai-section" className="ym-nav-link">{t.navFaq}</a>
+            <a href="mailto:mail@ysweb.eu.org" className="ym-nav-link">{t.navContact}</a>
+          </nav>
 
           <div className="flex items-center gap-2">
             {/* Language Toggle */}
-            <div className="language-toggle" style={{ display: 'flex', border: '2px solid var(--ink)', borderRadius: 8, overflow: 'hidden', boxShadow: 'var(--brutal-shadow-sm)', background: 'var(--surface)' }}>
+            <div className="language-toggle ym-lang-toggle" style={{ display: 'flex', borderRadius: 999, overflow: 'hidden' }}>
               <button
                 type="button"
                 onClick={() => setLocale('en')}
@@ -129,9 +144,9 @@ export function HomePage({ initialAddress }: HomePageProps) {
                 style={{
                   padding: '5px 11px',
                   border: 'none',
-                  borderRight: '2px solid var(--ink)',
-                  background: locale === 'en' ? 'var(--brutal-accent)' : 'var(--surface)',
-                  color: locale === 'en' ? 'var(--brutal-on-accent)' : 'var(--text-primary)',
+                  borderRight: '1px solid var(--brutal-divider)',
+                  background: locale === 'en' ? 'linear-gradient(90deg,#2563eb,#9333ea)' : 'transparent',
+                  color: locale === 'en' ? '#fff' : 'var(--text-muted)',
                   fontWeight: 800,
                   fontSize: '0.72rem',
                   letterSpacing: '0.06em',
@@ -147,8 +162,8 @@ export function HomePage({ initialAddress }: HomePageProps) {
                 style={{
                   padding: '5px 11px',
                   border: 'none',
-                  background: locale === 'id' ? 'var(--brutal-accent)' : 'var(--surface)',
-                  color: locale === 'id' ? 'var(--brutal-on-accent)' : 'var(--text-primary)',
+                  background: locale === 'id' ? 'linear-gradient(90deg,#2563eb,#9333ea)' : 'transparent',
+                  color: locale === 'id' ? '#fff' : 'var(--text-muted)',
                   fontWeight: 800,
                   fontSize: '0.72rem',
                   letterSpacing: '0.06em',
@@ -164,17 +179,16 @@ export function HomePage({ initialAddress }: HomePageProps) {
               onClick={cycleTheme}
               title={t.themeLabel}
               style={{
-                width: 36,
-                height: 36,
-                borderRadius: 8,
-                border: '2px solid var(--ink)',
+                width: 40,
+                height: 40,
+                borderRadius: 12,
+                border: '1px solid var(--brutal-divider)',
                 background: 'var(--surface)',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: 'var(--text-primary)',
-                boxShadow: 'var(--brutal-shadow-sm)',
                 transition: 'transform 0.12s, box-shadow 0.12s',
               }}
             >
@@ -187,15 +201,20 @@ export function HomePage({ initialAddress }: HomePageProps) {
               )}
             </button>
 
+            <a href="#buat-email" className="ym-btn-gradient hidden md:inline-flex" style={{ padding: '11px 20px', fontSize: '0.92rem' }}>
+              {t.createEmail}
+              <ArrowRight className="h-4 w-4" />
+            </a>
+
             {/* Hamburger menu */}
             <div className="relative">
               <button
                 onClick={() => setShowMenu((prev) => !prev)}
                 style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 8,
-                  border: '2px solid var(--ink)',
+                  width: 40,
+                  height: 40,
+                  borderRadius: 12,
+                  border: '1px solid var(--brutal-divider)',
                   background: 'var(--surface)',
                   cursor: 'pointer',
                   display: 'flex',
@@ -289,32 +308,53 @@ export function HomePage({ initialAddress }: HomePageProps) {
         </div>
       </header>
 
-      {/* ========== TICKER MARQUEE ========== */}
-      <div style={{ background: 'var(--brutal-accent-2)', borderBottom: '2px solid var(--ink)', overflow: 'hidden', height: 28, display: 'flex', alignItems: 'center', position: 'sticky', top: 62, zIndex: 49 }}>
+      {/* ========== TICKER MARQUEE (announcement only) ========== */}
+      {announcement ? (
+      <div className="ym-ticker" style={{ overflow: 'hidden', height: 30, display: 'flex', alignItems: 'center', position: 'sticky', top: 72, zIndex: 49 }}>
         <div className="brutal-marquee-track">
           {[1, 2, 3, 4].map((i) => (
-            <span key={i} style={{ fontSize: '0.73rem', fontWeight: 600, color: 'var(--brutal-on-accent)', padding: '0 60px', letterSpacing: '0.01em', fontFamily: 'var(--font-mono)' }}>
+            <span key={i} style={{ fontSize: '0.73rem', fontWeight: 600, color: 'var(--text-primary)', padding: '0 60px', letterSpacing: '0.01em', fontFamily: 'var(--font-mono)' }}>
               {tickerText}
             </span>
           ))}
         </div>
       </div>
+      ) : null}
 
       {/* ========== HERO + EMAIL CARD ========== */}
-      <section style={{ paddingTop: 36, paddingBottom: 0, textAlign: 'center', position: 'relative' }}>
+      <section id="top" style={{ paddingTop: 64, paddingBottom: 8, textAlign: 'center', position: 'relative' }}>
         <div className="hero-grid" />
         <div className="max-w-6xl mx-auto px-4" style={{ position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px', marginBottom: 18, borderRadius: 999, border: '1px solid rgba(186, 230, 253, 0.65)', background: 'linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.22))', backdropFilter: 'blur(12px) saturate(160%)', WebkitBackdropFilter: 'blur(12px) saturate(160%)', boxShadow: '0 0 16px rgba(56,189,248,0.45), inset 0 1px 0 rgba(255,255,255,0.45)', color: 'var(--text-primary)', fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.02em' }}>
             <Sparkles className="h-3.5 w-3.5" style={{ color: '#38bdf8' }} />
-            {locale === 'id' ? 'Gratis • Tanpa daftar • Privasi terjaga' : 'Free • No sign-up • Privacy first'}
+            {t.heroPill} • {retentionLabel}
           </div>
-          <h1 style={{ fontSize: 'clamp(2.2rem, 5.5vw, 3.8rem)', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.04em', lineHeight: 1.1, marginBottom: 8 }}>
-            {heroTitleParts.first && <span style={{ color: 'inherit' }}>{heroTitleParts.first} </span>}
-            <span style={{ background: 'linear-gradient(90deg, #38bdf8, #818cf8, #a78bfa)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{heroTitleParts.last}</span>
+          <h1 style={{ fontSize: 'clamp(2.9rem, 7.5vw, 5.6rem)', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.045em', lineHeight: 1.04, marginBottom: 22 }}>
+            {heroTitle ? (
+              <>
+                {heroTitleParts.first && <span>{heroTitleParts.first} </span>}
+                <span className="ym-gradient-text">{heroTitleParts.last}</span>
+              </>
+            ) : (
+              <>
+                {t.heroLine1}
+                <br />
+                <span className="ym-gradient-text">{t.heroLine2}</span>
+              </>
+            )}
           </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.98rem', marginBottom: 24, maxWidth: 560, marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.5 }}>
+          <p style={{ color: 'var(--text-muted)', fontSize: '1.08rem', marginBottom: 22, maxWidth: 720, marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.65 }}>
             {description}
           </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 18px', marginBottom: 44, color: 'var(--text-muted)', fontSize: '0.95rem', fontWeight: 600 }}>
+            {[t.heroCheck1, t.heroCheck2, t.heroCheck3].map((label, i) => (
+              <span key={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                {i > 0 && <span style={{ opacity: 0.5, marginRight: 11 }}>•</span>}
+                <Check className="h-4 w-4" style={{ color: '#38bdf8' }} />
+                {label}
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -326,7 +366,7 @@ export function HomePage({ initialAddress }: HomePageProps) {
       />
 
       {/* ========== FEATURES ========== */}
-      <section className="max-w-6xl mx-auto px-4 py-20 features-section">
+      <section id="fitur" className="max-w-6xl mx-auto px-4 features-section" style={{ paddingTop: 28, paddingBottom: 56, width: '100%' }}>
         <div className="grid md:grid-cols-3 gap-6">
           <Feature
             icon={<Zap className="h-6 w-6" />}
@@ -334,14 +374,14 @@ export function HomePage({ initialAddress }: HomePageProps) {
             desc={t.featureInstantDesc}
           />
           <Feature
-            icon={<Shield className="h-6 w-6" />}
-            title={t.featurePrivacyTitle}
-            desc={t.featurePrivacyDesc}
+            icon={<ShieldCheck className="h-6 w-6" />}
+            title={t.featureAntiSpamTitle}
+            desc={t.featureAntiSpamDesc}
           />
           <Feature
-            icon={<Globe className="h-6 w-6" />}
-            title={t.featureCustomTitle}
-            desc={t.featureCustomDesc}
+            icon={<Lock className="h-6 w-6" />}
+            title={t.featurePrivateTitle}
+            desc={t.featurePrivateDesc}
           />
         </div>
       </section>
@@ -350,11 +390,11 @@ export function HomePage({ initialAddress }: HomePageProps) {
       <section id="cara-pakai-section" style={{ background: 'transparent', padding: '20px 0 48px' }}>
         <div className="max-w-6xl mx-auto px-4">
           <div
+            className="ym-howto"
             style={{
               background: 'var(--brutal-howto-bg)',
-              border: '2px solid var(--ink)',
-              borderRadius: 16,
-              boxShadow: 'var(--brutal-shadow)',
+              border: '1px solid var(--brutal-divider)',
+              borderRadius: 24,
               padding: '40px 32px',
               maxWidth: 900,
               margin: '0 auto',
@@ -388,7 +428,7 @@ export function HomePage({ initialAddress }: HomePageProps) {
         padding: '12px 24px',
         fontSize: '0.78rem',
         color: 'var(--text-muted)',
-        borderTop: '2px solid var(--ink)',
+        borderTop: '1px solid var(--brutal-divider)',
         background: 'transparent',
         isolation: 'isolate',
         display: 'flex',
@@ -398,11 +438,15 @@ export function HomePage({ initialAddress }: HomePageProps) {
         flexWrap: 'wrap',
       }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', color: 'var(--text-primary)', fontWeight: 600 }}>
-          <span>© 2026</span>
-          <span style={{ opacity: 0.4 }}>|</span>
-          <span>{resolvedAppName}</span>
-          <span style={{ opacity: 0.4 }}>|</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', color: 'var(--text-muted)', fontWeight: 600 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--text-primary)', fontWeight: 800, fontSize: '0.95rem' }}>
+            <span className="ym-icon-badge" style={{ width: 28, height: 28, borderRadius: 8 }}>
+              <Mail className="h-4 w-4" />
+            </span>
+            {resolvedAppName}
+          </span>
+          <span>© 2026 {resolvedAppName} • yasir.eu.org</span>
+          <span style={{ opacity: 0.5 }}>|</span>
           <span>modified by Yasir</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -426,12 +470,14 @@ export function HomePage({ initialAddress }: HomePageProps) {
 
 function Feature({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
-    <div className="brutal-card-lg feature-card" style={{ padding: '28px 24px', background: 'var(--surface)', textAlign: 'left' }}>
-      <div className="feature-icon-badge" style={{ marginBottom: 16, padding: 12, borderRadius: 16, background: 'linear-gradient(135deg, rgba(56,189,248,0.30), rgba(129,140,248,0.22), rgba(167,139,250,0.30))', backdropFilter: 'blur(12px) saturate(170%)', WebkitBackdropFilter: 'blur(12px) saturate(170%)', border: '1px solid rgba(186, 230, 253, 0.65)', display: 'inline-flex', color: '#7dd3fc', boxShadow: '0 0 18px rgba(56, 189, 248, 0.55), 0 0 36px rgba(167, 139, 250, 0.35), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -10px 16px rgba(255,255,255,0.12)', filter: 'drop-shadow(0 0 6px rgba(125, 211, 252, 0.65))' }}>
+    <div className="brutal-card-lg feature-card" style={{ padding: '26px 24px', textAlign: 'left', display: 'flex', gap: 18, alignItems: 'flex-start' }}>
+      <div className="feature-icon-badge ym-icon-badge" style={{ flexShrink: 0, width: 58, height: 58, padding: 0, borderRadius: 16, background: 'linear-gradient(135deg, rgba(56,189,248,0.30), rgba(129,140,248,0.22), rgba(167,139,250,0.30))', backdropFilter: 'blur(12px) saturate(170%)', WebkitBackdropFilter: 'blur(12px) saturate(170%)', border: '1px solid rgba(186, 230, 253, 0.65)', display: 'inline-flex', color: '#7dd3fc', boxShadow: '0 0 18px rgba(56, 189, 248, 0.55), 0 0 36px rgba(167, 139, 250, 0.35), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -10px 16px rgba(255,255,255,0.12)', filter: 'drop-shadow(0 0 6px rgba(125, 211, 252, 0.65))' }}>
         {icon}
       </div>
-      <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: 8, color: 'var(--text-primary)' }}>{title}</h3>
-      <p style={{ color: 'var(--text-muted)', lineHeight: 1.6, fontSize: '0.88rem' }}>{desc}</p>
+      <div>
+        <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginBottom: 7, color: 'var(--text-primary)' }}>{title}</h3>
+        <p style={{ color: 'var(--text-muted)', lineHeight: 1.6, fontSize: '0.9rem' }}>{desc}</p>
+      </div>
     </div>
   );
 }
