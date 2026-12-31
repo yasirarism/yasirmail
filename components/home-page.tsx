@@ -113,8 +113,8 @@ export function HomePage({ initialAddress }: HomePageProps) {
       <header className="sticky top-0 z-50" style={{ background: 'var(--brutal-accent)', borderBottom: '2px solid var(--ink)' }}>
         <div className="max-w-6xl mx-auto px-4 h-[62px] flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 no-underline" style={{ color: 'var(--brutal-on-accent)' }}>
-            <div style={{ width: 36, height: 36, borderRadius: 11, background: 'linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #a78bfa 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, boxShadow: '0 6px 16px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255,255,255,0.35)' }}>
-              <Mail className="h-5 w-5" style={{ color: '#ffffff' }} />
+            <div style={{ width: 38, height: 38, borderRadius: 12, background: 'linear-gradient(135deg, rgba(56,189,248,0.85) 0%, rgba(129,140,248,0.75) 55%, rgba(167,139,250,0.85) 100%)', backdropFilter: 'blur(10px) saturate(160%)', WebkitBackdropFilter: 'blur(10px) saturate(160%)', border: '1px solid rgba(255,255,255,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, boxShadow: '0 0 18px rgba(56, 189, 248, 0.75), 0 0 34px rgba(167, 139, 250, 0.45), inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -8px 14px rgba(255,255,255,0.18)' }}>
+              <Mail className="h-5 w-5" style={{ color: '#ffffff', filter: 'drop-shadow(0 0 6px rgba(255,255,255,0.9))' }} />
             </div>
             <span style={{ fontSize: '1.1rem', fontWeight: 700, letterSpacing: '-0.03em' }}>{resolvedAppName}</span>
           </Link>
@@ -304,7 +304,7 @@ export function HomePage({ initialAddress }: HomePageProps) {
       <section style={{ paddingTop: 36, paddingBottom: 0, textAlign: 'center', position: 'relative' }}>
         <div className="hero-grid" />
         <div className="max-w-6xl mx-auto px-4" style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px', marginBottom: 18, borderRadius: 999, border: '1px solid rgba(125, 211, 252, 0.45)', background: 'rgba(56, 189, 248, 0.10)', color: 'var(--text-primary)', fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.02em' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px', marginBottom: 18, borderRadius: 999, border: '1px solid rgba(186, 230, 253, 0.65)', background: 'linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.22))', backdropFilter: 'blur(12px) saturate(160%)', WebkitBackdropFilter: 'blur(12px) saturate(160%)', boxShadow: '0 0 16px rgba(56,189,248,0.45), inset 0 1px 0 rgba(255,255,255,0.45)', color: 'var(--text-primary)', fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.02em' }}>
             <Sparkles className="h-3.5 w-3.5" style={{ color: '#38bdf8' }} />
             {locale === 'id' ? 'Gratis • Tanpa daftar • Privasi terjaga' : 'Free • No sign-up • Privacy first'}
           </div>
@@ -427,7 +427,7 @@ export function HomePage({ initialAddress }: HomePageProps) {
 function Feature({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
     <div className="brutal-card-lg feature-card" style={{ padding: '28px 24px', background: 'var(--surface)', textAlign: 'left' }}>
-      <div className="feature-icon-badge" style={{ marginBottom: 16, padding: 12, borderRadius: 14, background: 'linear-gradient(135deg, rgba(56,189,248,0.18), rgba(167,139,250,0.18))', border: '1px solid rgba(125, 211, 252, 0.40)', display: 'inline-flex', color: '#38bdf8', boxShadow: '0 8px 20px rgba(56, 189, 248, 0.18)' }}>
+      <div className="feature-icon-badge" style={{ marginBottom: 16, padding: 12, borderRadius: 16, background: 'linear-gradient(135deg, rgba(56,189,248,0.30), rgba(129,140,248,0.22), rgba(167,139,250,0.30))', backdropFilter: 'blur(12px) saturate(170%)', WebkitBackdropFilter: 'blur(12px) saturate(170%)', border: '1px solid rgba(186, 230, 253, 0.65)', display: 'inline-flex', color: '#7dd3fc', boxShadow: '0 0 18px rgba(56, 189, 248, 0.55), 0 0 36px rgba(167, 139, 250, 0.35), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -10px 16px rgba(255,255,255,0.12)', filter: 'drop-shadow(0 0 6px rgba(125, 211, 252, 0.65))' }}>
         {icon}
       </div>
       <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: 8, color: 'var(--text-primary)' }}>{title}</h3>
