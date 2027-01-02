@@ -6,7 +6,7 @@ export type Surah = {
   tempatTurun: string;
   arti: string;
   deskripsi: string;
-  audioFull: string;
+  audioFull: Record<string, string> | string;
 };
 
 export type Ayat = {
@@ -14,13 +14,39 @@ export type Ayat = {
   teksArab: string;
   teksLatin: string;
   teksIndonesia: string;
-  audio: string;
+  audio: Record<string, string> | string;
 };
 
 export type SurahDetail = Surah & {
   ayat: Ayat[];
   suratSelanjutnya: { nomor: number; nama: string; namaLatin: string } | null;
   suratSebelumnya: { nomor: number; nama: string; namaLatin: string } | null;
+};
+
+export const QARIS: Record<string, string> = {
+  '01': 'Abdullah Al-Juhany',
+  '02': 'Abdul Muhsin Al-Qasim',
+  '03': 'Abdurrahman As-Sudais',
+  '04': 'Ibrahim Al-Dossari',
+  '05': 'Misyari Rasyid Al-Afasi',
+  '06': 'Yasser Al-Dosari',
+};
+
+// Qari default: 05 = Misyari Rasyid Al-Afasi
+export const DEFAULT_QARI = '05';
+
+export const pickUrl = (value: Record<string, string> | string, qari: string = DEFAULT_QARI): string => {
+  if (!value) return '';
+  let url: string;
+  if (typeof value === 'string') {
+    url = value;
+  } else {
+    url = value[qari] || value['01'] || Object.values(value)[0] || '';
+  }
+  if (!url) return '';
+  // Beberapa proksi/rewrite mengembalikan path relatif; pastikan absolute ke CDN equran.
+  if (url.startsWith('/')) return `https://cdn.equran.id${url}`;
+  return url;
 };
 
 const EQURAN_BASE = 'https://equran.id/api/v2';
