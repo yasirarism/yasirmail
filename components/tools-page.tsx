@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {
   Binary,
   Calendar,
+  CalendarDays,
   Coins,
   Key,
   KeyRound,
@@ -131,6 +132,19 @@ function ToolsContent() {
             className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
           >
             {t.toolsBreachCta}
+          </Link>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-black/40 p-4 space-y-3">
+          <div className="flex items-center gap-2 text-white">
+            <CalendarDays className="h-4 w-4 text-indigo-200" />
+            <p className="text-sm font-semibold">{t.toolsCalendarTitle}</p>
+          </div>
+          <p className="text-xs text-muted-foreground">{t.toolsCalendarDesc}</p>
+          <Link
+            href="/calendar"
+            className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+          >
+            {t.toolsCalendarCta}
           </Link>
         </div>
         <div className="rounded-xl border border-white/10 bg-black/40 p-4">
