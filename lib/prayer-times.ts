@@ -20,9 +20,10 @@ const PRAYER_CACHE_MS = 24 * 60 * 60 * 1000; // jadwal harian tetap seharian
 const CITIES_CACHE_MS = 7 * 24 * 60 * 60 * 1000; // daftar kota jarang berubah
 
 // ID kota default dari myquran
-export const DEFAULT_CITY_ID = '1301'; // KOTA JAKARTA
+export const DEFAULT_CITY_ID = '1405'; // KAB. BOYOLALI
 
 export const FAVORITE_CITIES: City[] = [
+  { id: '1405', lokasi: 'Kab. Boyolali' },
   { id: '1301', lokasi: 'Kota Jakarta' },
   { id: '1505', lokasi: 'Kota Yogyakarta' },
   { id: '1813', lokasi: 'Kota Malang' },
