@@ -3,11 +3,14 @@
 import Link from 'next/link';
 import {
   Binary,
+  BookOpen,
   Calendar,
+  CalendarDays,
   Coins,
   Key,
   KeyRound,
   MailPlus,
+  MoonStar,
   ShieldAlert,
   Wrench,
 } from 'lucide-react';
@@ -131,6 +134,45 @@ function ToolsContent() {
             className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
           >
             {t.toolsBreachCta}
+          </Link>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-black/40 p-4 space-y-3">
+          <div className="flex items-center gap-2 text-white">
+            <CalendarDays className="h-4 w-4 text-indigo-200" />
+            <p className="text-sm font-semibold">{t.toolsCalendarTitle}</p>
+          </div>
+          <p className="text-xs text-muted-foreground">{t.toolsCalendarDesc}</p>
+          <Link
+            href="/calendar"
+            className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+          >
+            {t.toolsCalendarCta}
+          </Link>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-black/40 p-4 space-y-3">
+          <div className="flex items-center gap-2 text-white">
+            <MoonStar className="h-4 w-4 text-emerald-200" />
+            <p className="text-sm font-semibold">{t.toolsPrayerTitle}</p>
+          </div>
+          <p className="text-xs text-muted-foreground">{t.toolsPrayerDesc}</p>
+          <Link
+            href="/prayer-times"
+            className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+          >
+            {t.toolsPrayerCta}
+          </Link>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-black/40 p-4 space-y-3">
+          <div className="flex items-center gap-2 text-white">
+            <BookOpen className="h-4 w-4 text-teal-200" />
+            <p className="text-sm font-semibold">{t.toolsQuranTitle}</p>
+          </div>
+          <p className="text-xs text-muted-foreground">{t.toolsQuranDesc}</p>
+          <Link
+            href="/quran"
+            className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+          >
+            {t.toolsQuranCta}
           </Link>
         </div>
         <div className="rounded-xl border border-white/10 bg-black/40 p-4">

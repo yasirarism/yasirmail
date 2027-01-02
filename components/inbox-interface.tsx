@@ -43,6 +43,7 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
   );
   const [address, setAddress] = useState<string>(initialAddress || '');
   const [domain, setDomain] = useState<string>(getDefaultEmailDomain());
+  const prevDomainRef = useRef<string | null>(null);
   const [emails, setEmails] = useState<Email[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
@@ -217,14 +218,14 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
       if (!data.error) {
         resolved = { expiresAt: data.expiresAt ?? null, checkedAt: data.checkedAt, stale: data.stale };
       }
-      setDomainExpiration(resolved.expiresAt);
-      setDomainStatusCheckedAt(resolved.checkedAt ?? null);
-      setDomainStatusStale(Boolean(resolved.stale));
+      // Jangan hapus masa aktif yang sudah tampil kalau lookup gagal (null).
+      setDomainExpiration((prev) => resolved.expiresAt ?? prev);
+      if (resolved.expiresAt) {
+        setDomainStatusCheckedAt(resolved.checkedAt ?? null);
+        setDomainStatusStale(Boolean(resolved.stale));
+      }
     } catch (error) {
       console.error(error);
-      setDomainExpiration(null);
-      setDomainStatusCheckedAt(null);
-      setDomainStatusStale(false);
     } finally {
       setDomainExpirationResolved(true);
       setDomainStatusLoading(false);
@@ -238,7 +239,13 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
     const statusKey = `dispo_domain_status_${domain}`;
     const cacheTtlMs = 2 * 60 * 1000;
     setDomainExpirationResolved(false);
-    setDomainExpiration(null);
+    // Jangan reset nilai lama ke null saat domain sama, supaya tidak flash "Checking".
+    if (domain !== prevDomainRef.current) {
+      setDomainExpiration(null);
+      setDomainStatusCheckedAt(null);
+      setDomainStatusStale(false);
+      prevDomainRef.current = domain;
+    }
     try {
       const cachedRaw = localStorage.getItem(statusKey);
       if (cachedRaw) {
@@ -259,6 +266,8 @@ export function InboxInterface({ initialAddress, locale, retentionLabel }: Inbox
 
     const run = async () => {
       const resolved = await loadDomainExpiration(domain);
+      // Hanya simpan cache kalau ada nilai; kalau lookup gagal biarkan cache lama utuh.
+      if (!resolved.expiresAt) return;
       try {
         localStorage.setItem(statusKey, JSON.stringify({
           expiresAt: resolved.expiresAt,
