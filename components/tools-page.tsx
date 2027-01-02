@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {
   Binary,
+  BookOpen,
   Calendar,
   CalendarDays,
   Coins,
@@ -159,6 +160,19 @@ function ToolsContent() {
             className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
           >
             {t.toolsPrayerCta}
+          </Link>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-black/40 p-4 space-y-3">
+          <div className="flex items-center gap-2 text-white">
+            <BookOpen className="h-4 w-4 text-teal-200" />
+            <p className="text-sm font-semibold">{t.toolsQuranTitle}</p>
+          </div>
+          <p className="text-xs text-muted-foreground">{t.toolsQuranDesc}</p>
+          <Link
+            href="/quran"
+            className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+          >
+            {t.toolsQuranCta}
           </Link>
         </div>
         <div className="rounded-xl border border-white/10 bg-black/40 p-4">
