@@ -220,11 +220,16 @@ function QuranContent() {
           </div>
 
           <div className="rounded-xl border border-white/10 bg-black/40 p-5 text-center">
-            <p className="text-4xl font-bold text-white" style={{ fontFamily: ARAB_FONTS }}>
+            <p
+              className="text-4xl font-bold"
+              style={{ fontFamily: ARAB_FONTS, color: 'var(--text-primary)' }}
+            >
               {activeSurah.nama}
             </p>
-            <p className="mt-2 text-xl font-semibold text-white">{activeSurah.namaLatin}</p>
-            <p className="mt-1 text-sm text-white/50">
+            <p className="mt-2 text-xl font-semibold" style={{ color: 'var(--text-primary)' }}>
+              {activeSurah.namaLatin}
+            </p>
+            <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
               {t.quranSurahNo}: {activeSurah.nomor} · {activeSurah.arti} · {activeSurah.jumlahAyat}{' '}
               {t.quranAyahWord} · {activeSurah.tempatTurun}
             </p>
@@ -304,8 +309,13 @@ function QuranContent() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <p
-                      className="flex-1 text-right leading-[2] text-white"
-                      style={{ fontFamily: ARAB_FONTS, fontSize: arabScale, direction: 'rtl' }}
+                      className="flex-1 text-right leading-[2]"
+                      style={{
+                        fontFamily: ARAB_FONTS,
+                        fontSize: arabScale,
+                        direction: 'rtl',
+                        color: 'var(--text-primary)',
+                      }}
                       lang="ar"
                     >
                       {a.teksArab}
@@ -315,7 +325,8 @@ function QuranContent() {
                       onClick={() =>
                         playing && audioUrl === arabUrl(a) ? stopAudio() : playUrl(arabUrl(a))
                       }
-                      className="mt-1 shrink-0 rounded-lg border border-white/10 bg-white/10 p-2 text-white transition hover:bg-white/20"
+                      className="mt-1 shrink-0 rounded-lg border border-white/10 bg-white/10 p-2 transition hover:bg-white/20"
+                      style={{ color: 'var(--text-primary)' }}
                       aria-label={t.quranPlayAyah}
                     >
                       {playing && audioUrl === arabUrl(a) ? (
@@ -326,11 +337,22 @@ function QuranContent() {
                     </button>
                   </div>
                   {showLatin && (
-                    <p className="mt-2 font-mono text-sm text-white/60">{a.teksLatin}</p>
+                    <p
+                      className="mt-2 font-mono text-sm"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      {a.teksLatin}
+                    </p>
                   )}
                   {showIndonesia && (
-                    <p className="mt-1 text-[15px] leading-relaxed text-white/85">
-                      <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/15 font-mono text-[10px] text-white/50">
+                    <p
+                      className="mt-1 text-[15px] leading-relaxed"
+                      style={{ color: 'var(--text-primary)' }}
+                    >
+                      <span
+                        className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full border font-mono text-[10px]"
+                        style={{ borderColor: 'var(--text-primary)', color: 'var(--text-muted)' }}
+                      >
                         {a.nomorAyat}
                       </span>
                       {a.teksIndonesia}
