@@ -248,6 +248,12 @@ const translations = {
       fri: 'Fri',
       sat: 'Sat',
     },
+    calendarLegendNational: 'Public holiday',
+    calendarLegendCuti: 'Joint leave',
+    calendarNationalBadge: 'Public holiday',
+    calendarCutiBadge: 'Joint leave',
+    calendarMonthHolidaysLabel: 'Holidays this month',
+    calendarMonthHolidaysEmpty: 'No holidays this month.',
   },
   id: {
     appName: 'YS Mail',
@@ -487,6 +493,12 @@ const translations = {
       fri: 'Jum',
       sat: 'Sab',
     },
+    calendarLegendNational: 'Libur nasional',
+    calendarLegendCuti: 'Cuti bersama',
+    calendarNationalBadge: 'Libur nasional',
+    calendarCutiBadge: 'Cuti bersama',
+    calendarMonthHolidaysLabel: 'Libur bulan ini',
+    calendarMonthHolidaysEmpty: 'Tidak ada libur bulan ini.',
   },
 } as const;
 
